@@ -236,7 +236,7 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Método no permitido' });
   }
 
-  const hasGroq = Boolean(process.env.GROQ_API_KEY);
+  const hasGroq = Boolean(process.env.GROQ_API_KEY || process.env.LOGOS_Y_TRAMA);
   const hasGemini = Boolean(process.env.GEMINI_API_KEY);
   if (!hasGroq && !hasGemini) {
     return res.status(503).json({

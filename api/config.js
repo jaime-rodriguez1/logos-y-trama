@@ -42,7 +42,7 @@ export default function handler(req, res) {
   }
 
   const firebaseConfig = readFirebaseConfigFromEnv();
-  const hasGroq = Boolean(process.env.GROQ_API_KEY);
+  const hasGroq = Boolean(process.env.GROQ_API_KEY || process.env.LOGOS_Y_TRAMA);
   const hasGemini = Boolean(process.env.GEMINI_API_KEY);
   const dailyLimit = Math.min(
     Math.max(Number(process.env.AI_DAILY_LIMIT_PER_USER) || 120, 10),
