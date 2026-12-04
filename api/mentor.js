@@ -202,7 +202,7 @@ async function callGemini(systemPrompt, geminiPrompt) {
   const apiKey = (process.env.GEMINI_API_KEY || '').trim();
   if (!apiKey) return { text: null, error: 'Gemini sin clave' };
 
-  const models = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
+  const models = ['gemini-2.5-flash', 'gemini-2.5-flash-lite'];
   let lastError = '';
 
   for (const model of models) {
