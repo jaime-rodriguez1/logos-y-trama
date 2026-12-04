@@ -1,0 +1,3703 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#090D16" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Logos & Trama" />
+  <title>Logos &amp; Trama — Estudio Colaborativo de Reflexión, Psicología y Narrativa</title>
+  <link id="dynamicFavicon" rel="icon" type="image/png" />
+  <link id="dynamicAppleIcon" rel="apple-touch-icon" />
+  <link id="dynamicManifest" rel="manifest" />
+
+  <!-- Google Fonts: Lora (literary serif), Plus Jakarta Sans (editorial UI), JetBrains Mono (tags & diffs) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Lora:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+    <!-- Tailwind CSS (Allowlisted & Fast) -->
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+
+  <!-- Built-in Zero-Latency SVG Icon Engine (CSP & Offline Safe) -->
+  <script>
+    (function() {
+      const PATHS = {
+        'arrow-down': '<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',
+        'arrow-up': '<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>',
+        'bold': '<path d="M6 12h9a4 4 0 0 1 0 8H7a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h7a4 4 0 0 1 0 8"/>',
+        'book-open': '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+        'brain': '<path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"/>',
+        'cloud': '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
+        'compass': '<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>',
+        'feather': '<path d="M12.67 19a2 2 0 0 0 1.416-.588l6.154-6.172a6 6 0 0 0-8.49-8.49L5.586 9.914A2 2 0 0 0 5 11.328V18a1 1 0 0 0 1 1z"/><path d="M16 8 2 22"/><path d="M17.5 15H9"/>',
+        'file-plus-2': '<path d="M4 22h14a2 2 0 0 0 2-2V7l-5-5H6a2 2 0 0 0-2 2v4"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M3 15h6"/><path d="M6 12v6"/>',
+        'file-text': '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+        'git-commit-horizontal': '<circle cx="12" cy="12" r="3"/><line x1="3" x2="9" y1="12" y2="12"/><line x1="15" x2="21" y1="12" y2="12"/>',
+        'git-compare': '<circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><path d="M11 18H8a2 2 0 0 1-2-2V9"/>',
+        'grip-vertical': '<circle cx="9" cy="12" r="1"/><circle cx="9" cy="5" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="15" cy="19" r="1"/>',
+        'hash': '<line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/>',
+        'help-circle': '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+        'italic': '<line x1="19" x2="10" y1="4" y2="4"/><line x1="14" x2="5" y1="20" y2="20"/><line x1="15" x2="9" y1="4" y2="20"/>',
+        'layers': '<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
+        'link': '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+        'list': '<path d="M3 12h.01"/><path d="M3 18h.01"/><path d="M3 6h.01"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M8 6h13"/>',
+        'list-tree': '<path d="M21 12h-8"/><path d="M21 6H8"/><path d="M21 18h-8"/><path d="M3 6v4c0 1.1.9 2 2 2h3"/><path d="M3 10v6c0 1.1.9 2 2 2h3"/>',
+        'map-pin': '<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
+        'maximize-2': '<polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/>',
+        'messages-square': '<path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/>',
+        'minimize-2': '<polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" x2="21" y1="10" y2="3"/><line x1="3" x2="10" y1="21" y2="14"/>',
+        'moon': '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+        'network': '<rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/>',
+        'plus': '<path d="M5 12h14"/><path d="M12 5v14"/>',
+        'plus-circle': '<circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/>',
+        'printer': '<path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/>',
+        'quote': '<path d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/><path d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/>',
+        'settings-2': '<path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/>',
+        'smartphone': '<rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>',
+        'sparkles': '<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/>',
+        'sticky-note': '<path d="M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8Z"/><path d="M15 3v4a2 2 0 0 0 2 2h4"/>',
+        'sun': '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>',
+        'target': '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+        'trash-2': '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/>',
+        'upload': '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>',
+        'users': '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+        'x': '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'
+      };
+      window.lucide = {
+        createIcons(root = document) {
+          (root || document).querySelectorAll('[data-lucide]').forEach((el) => {
+            const name = el.getAttribute('data-lucide');
+            const inner = PATHS[name];
+            if (!inner) return;
+            if (el.tagName.toLowerCase() === 'svg') {
+              if (el.dataset.renderedIcon === name) return;
+              el.innerHTML = inner;
+              el.dataset.renderedIcon = name;
+              return;
+            }
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            svg.setAttribute('viewBox', '0 0 24 24');
+            svg.setAttribute('fill', 'none');
+            svg.setAttribute('stroke', 'currentColor');
+            svg.setAttribute('stroke-width', '2');
+            svg.setAttribute('stroke-linecap', 'round');
+            svg.setAttribute('stroke-linejoin', 'round');
+            svg.setAttribute('aria-hidden', 'true');
+            svg.setAttribute('data-lucide', name);
+            svg.dataset.renderedIcon = name;
+            if (el.id) svg.id = el.id;
+            if (el.className) svg.setAttribute('class', el.className);
+            svg.innerHTML = inner;
+            el.replaceWith(svg);
+          });
+        }
+      };
+    })();
+  </script>
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+              serif: ['Lora', 'Georgia', 'serif'],
+              mono: ['"JetBrains Mono"', 'monospace'],
+            }
+          }
+        }
+      };
+    }
+  </script>
+
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS: "NOCHE AZUL" (Interfaz Negra con Azul - Default) & "CLARIDAD AZUL"
+       ========================================================================== */
+    body {
+      --bg-canvas: #090D16;
+      --bg-sidebar: #0E1422;
+      --bg-elevated: #131C2E;
+      --bg-hover: #1B2842;
+      --bg-input: #0B101C;
+      --text-primary: #F1F5F9;
+      --text-secondary: #CBD5E1;
+      --text-muted: #7F93B2;
+      --border-subtle: #1E2C46;
+      --border-strong: #2E4268;
+      --accent-amber: #3B82F6;
+      --accent-amber-soft: rgba(59, 130, 246, 0.16);
+      --accent-teal: #38BDF8;
+      --accent-teal-solid: #0284C7;
+      --accent-teal-soft: rgba(56, 189, 248, 0.14);
+      --shadow-editorial: 0 12px 32px -4px rgba(0, 0, 0, 0.55);
+      --grid-dot: rgba(96, 165, 250, 0.2);
+    }
+
+    body.theme-light {
+      --bg-canvas: #F8FAFC;
+      --bg-sidebar: #EFF4FA;
+      --bg-elevated: #FFFFFF;
+      --bg-hover: #E2EBF5;
+      --bg-input: #FFFFFF;
+      --text-primary: #0F172A;
+      --text-secondary: #334155;
+      --text-muted: #64748B;
+      --border-subtle: #DCE5F2;
+      --border-strong: #C3D3E8;
+      --accent-amber: #2563EB;
+      --accent-amber-soft: rgba(37, 99, 235, 0.11);
+      --accent-teal: #0284C7;
+      --accent-teal-solid: #0284C7;
+      --accent-teal-soft: rgba(2, 132, 199, 0.11);
+      --shadow-editorial: 0 4px 20px -2px rgba(15, 23, 42, 0.07);
+      --grid-dot: rgba(100, 116, 139, 0.22);
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      transition: background-color 0.22s ease, color 0.22s ease;
+      overflow-x: hidden;
+    }
+
+    .bg-canvas { background-color: var(--bg-canvas); }
+    .bg-sidebar { background-color: var(--bg-sidebar); }
+    .bg-elevated { background-color: var(--bg-elevated); }
+    .bg-input { background-color: var(--bg-input); }
+    .text-ink { color: var(--text-primary); }
+    .text-ink-secondary { color: var(--text-secondary); }
+    .text-ink-muted { color: var(--text-muted); }
+    .border-editorial { border-color: var(--border-subtle); }
+    .border-editorial-strong { border-color: var(--border-strong); }
+    .bg-amber-soft { background-color: var(--accent-amber-soft); }
+    .text-amber-accent { color: var(--accent-amber); }
+    .bg-amber-accent { background-color: var(--accent-amber); }
+    .bg-teal-soft { background-color: var(--accent-teal-soft); }
+    .text-teal-accent { color: var(--accent-teal); }
+    .bg-teal-accent { background-color: var(--accent-teal-solid); }
+    .shadow-editorial { box-shadow: var(--shadow-editorial); }
+
+    .hover-editorial:hover {
+      background-color: var(--bg-hover);
+    }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+    /* Literary Chapter Prose Editor */
+    .chapter-prose {
+      font-family: 'Lora', Georgia, serif;
+      font-size: 1.125rem;
+      line-height: 1.9;
+      color: var(--text-primary);
+      outline: none;
+      word-wrap: break-word;
+    }
+
+    .chapter-prose:empty:before {
+      content: attr(data-placeholder);
+      color: var(--text-muted);
+      font-style: italic;
+      pointer-events: none;
+      display: block;
+    }
+
+    .chapter-prose p { margin-bottom: 1.15em; }
+    .chapter-prose h2 {
+      font-family: 'Lora', serif;
+      font-size: 1.55rem;
+      font-weight: 700;
+      margin-top: 1.4em;
+      margin-bottom: 0.55em;
+      line-height: 1.3;
+    }
+    .chapter-prose h3 {
+      font-family: 'Lora', serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-top: 1.2em;
+      margin-bottom: 0.45em;
+    }
+    .chapter-prose blockquote {
+      border-left: 3px solid var(--accent-amber);
+      background-color: var(--accent-amber-soft);
+      padding: 0.85rem 1.25rem;
+      margin: 1.35rem 0;
+      border-radius: 0 0.75rem 0.75rem 0;
+      font-style: italic;
+    }
+    .chapter-prose ul { list-style-type: disc; padding-left: 1.5rem; margin-bottom: 1.1em; }
+    .chapter-prose ol { list-style-type: decimal; padding-left: 1.5rem; margin-bottom: 1.1em; }
+    .chapter-prose li { margin-bottom: 0.35em; }
+
+    /* Draggable Outline Card States */
+    .outline-card.dragging {
+      opacity: 0.45;
+      transform: scale(0.98);
+    }
+    .outline-card.drag-over {
+      border-top: 2px solid var(--accent-amber);
+    }
+
+    /* Concept Map Dotted Grid */
+    #conceptMapSurface {
+      background-image: radial-gradient(var(--grid-dot) 1.25px, transparent 1.25px);
+      background-size: 22px 22px;
+    }
+
+    /* Zen Mode */
+    body.zen-mode #leftSidebar,
+    body.zen-mode #rightSidebar,
+    body.zen-mode #topHeaderBar,
+    body.zen-mode #formattingToolbar,
+    body.zen-mode #mobileTopHeader {
+      display: none !important;
+    }
+    body.zen-mode #zenExitPill {
+      display: flex !important;
+    }
+    body.zen-mode #editorScrollContainer {
+      padding-top: 3.5rem;
+      padding-bottom: 5rem;
+    }
+
+    /* Tour Spotlight Ring */
+    .tour-highlight {
+      position: relative;
+      z-index: 45 !important;
+      box-shadow: 0 0 0 3px var(--accent-amber), 0 0 0 9999px rgba(12, 10, 9, 0.62);
+      border-radius: 0.85rem;
+      transition: box-shadow 0.25s ease;
+    }
+
+    /* Print / Save as PDF */
+    @media print {
+      body { background: #FFFFFF !important; color: #111827 !important; }
+      #leftSidebar, #rightSidebar, #topHeaderBar, #formattingToolbar,
+      #bottomMetricsBar, #mobileTopHeader, #zenExitPill, #floatingSelectionMenu,
+      .no-print { display: none !important; }
+      #appShell, #centerWorkspace, #editorScrollContainer {
+        display: block !important;
+        height: auto !important;
+        overflow: visible !important;
+        width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .chapter-prose { color: #111827 !important; }
+    }
+  </style>
+</head>
+<body class="theme-dark h-screen flex flex-col overflow-hidden">
+
+  <!-- ========================================================================
+       ZEN MODE FLOATING EXIT PILL
+       ======================================================================== -->
+  <div id="zenExitPill" class="hidden fixed top-4 right-5 z-50 items-center gap-3 px-4 py-2 rounded-full bg-elevated/95 backdrop-blur border border-editorial shadow-editorial text-xs">
+    <span id="zenWordStats" class="text-ink-muted font-mono">0 palabras</span>
+    <span class="text-editorial">|</span>
+    <button type="button" onclick="toggleZenMode()" class="text-amber-accent font-semibold hover:underline flex items-center gap-1.5">
+      <i data-lucide="minimize-2" class="w-3.5 h-3.5"></i>
+      <span>Salir de Modo Zen (Esc)</span>
+    </button>
+  </div>
+
+  <!-- ========================================================================
+       FLOATING CONTEXTUAL SELECTION TOOLBAR ("Menú flotante contextual")
+       ======================================================================== -->
+  <div id="floatingSelectionMenu" class="hidden fixed z-50 -translate-x-1/2 transform transition-all duration-150">
+    <div class="flex items-center gap-0.5 p-1.5 rounded-2xl bg-elevated border border-editorial-strong shadow-2xl text-xs">
+      <button type="button" onmousedown="event.preventDefault(); handleSelectionAction('note')"
+        class="px-2.5 py-1.5 rounded-xl hover-editorial text-ink font-medium flex items-center gap-1.5 transition" title="Crear nota marginal con este pasaje">
+        <i data-lucide="sticky-note" class="w-3.5 h-3.5 text-amber-accent"></i>
+        <span>Añadir nota</span>
+      </button>
+      <button type="button" onmousedown="event.preventDefault(); handleSelectionAction('influence')"
+        class="px-2.5 py-1.5 rounded-xl hover-editorial text-ink font-medium flex items-center gap-1.5 transition" title="Registrar como cita o influencia">
+        <i data-lucide="book-open" class="w-3.5 h-3.5 text-teal-accent"></i>
+        <span>Influencia</span>
+      </button>
+      <button type="button" onmousedown="event.preventDefault(); handleSelectionAction('tag')"
+        class="px-2.5 py-1.5 rounded-xl hover-editorial text-ink font-medium flex items-center gap-1.5 transition" title="Etiquetar capítulo con #tag">
+        <i data-lucide="hash" class="w-3.5 h-3.5 text-indigo-500"></i>
+        <span>#Tag</span>
+      </button>
+      <button type="button" onmousedown="event.preventDefault(); handleSelectionAction('dialogue')"
+        class="px-2.5 py-1.5 rounded-xl hover-editorial text-ink font-medium flex items-center gap-1.5 transition" title="Convertir en Bloque de Diálogo Socrático">
+        <i data-lucide="messages-square" class="w-3.5 h-3.5 text-amber-accent"></i>
+        <span>Diálogo</span>
+      </button>
+      <div class="w-px h-4 bg-editorial-strong mx-0.5"></div>
+      <button type="button" onmousedown="event.preventDefault(); handleSelectionAction('mentor')"
+        class="px-2.5 py-1.5 rounded-xl bg-amber-soft text-amber-accent font-semibold flex items-center gap-1.5 hover:opacity-90 transition" title="Cuestionar pasaje con Mentor IA">
+        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+        <span>Mentor IA</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MOBILE TOP HEADER
+       ======================================================================== -->
+  <header id="mobileTopHeader" class="lg:hidden flex items-center justify-between px-3 py-2 bg-sidebar border-b border-editorial z-30">
+    <button type="button" onclick="toggleMobileDrawer('left')" class="p-2 rounded-xl hover-editorial text-ink flex items-center gap-1.5 text-xs font-semibold">
+      <i data-lucide="layers" class="w-4 h-4 text-amber-accent"></i>
+      <span>Esquema</span>
+    </button>
+    <div class="flex items-center gap-1.5">
+      <i data-lucide="feather" class="w-4 h-4 text-amber-accent"></i>
+      <span class="font-serif font-bold text-sm text-ink">Logos &amp; Trama</span>
+    </div>
+    <button type="button" onclick="toggleMobileDrawer('right')" class="p-2 rounded-xl hover-editorial text-ink flex items-center gap-1.5 text-xs font-semibold">
+      <span>Brújula</span>
+      <i data-lucide="compass" class="w-4 h-4 text-teal-accent"></i>
+    </button>
+  </header>
+
+  <div id="mobileDrawerBackdrop" onclick="closeMobileDrawers()" class="fixed inset-0 bg-black/50 z-30 lg:hidden hidden"></div>
+
+  <!-- ========================================================================
+       TOP GLOBAL HEADER BAR (Sync Traffic Light, View Mode, Presence, Collab)
+       ======================================================================== -->
+  <header id="topHeaderBar" class="px-3 sm:px-5 py-2.5 border-b border-editorial bg-canvas/95 backdrop-blur flex flex-wrap items-center justify-between gap-2 z-20">
+    <!-- Left: Save Traffic Light + View Switcher -->
+    <div class="flex items-center gap-2.5 flex-wrap">
+      <!-- Save Status Traffic Light ("Semáforo de Estado de Guardado") -->
+      <div id="syncTrafficLight" class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-teal-soft text-teal-accent border border-editorial transition-all" title="Almacenamiento instantáneo local IndexedDB + sincronización en lotes cada 1.5s">
+        <span id="syncTrafficDot" class="w-2 h-2 rounded-full bg-sky-400"></span>
+        <span id="syncTrafficLabel">Guardado local (Modo local)</span>
+      </div>
+
+      <!-- Mode Switcher: Editor vs Mapa Conceptual -->
+      <div id="viewModeSwitcher" class="inline-flex p-0.5 rounded-xl bg-sidebar border border-editorial text-xs font-semibold">
+        <button type="button" id="btnModeEditor" onclick="switchWorkspaceMode('editor')" class="px-3 py-1 rounded-lg bg-elevated text-ink shadow-sm transition flex items-center gap-1.5">
+          <i data-lucide="file-text" class="w-3.5 h-3.5 text-amber-accent"></i>
+          <span>Editor</span>
+        </button>
+        <button type="button" id="btnModeMap" onclick="switchWorkspaceMode('map')" class="px-3 py-1 rounded-lg text-ink-muted hover:text-ink transition flex items-center gap-1.5">
+          <i data-lucide="network" class="w-3.5 h-3.5 text-teal-accent"></i>
+          <span>Mapa Conceptual</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Center/Right: Lightweight Presence + Collab + Tour + Zen -->
+    <div class="flex items-center gap-2">
+      <!-- Lightweight Real-Time Presence Pill -->
+      <div id="presenceIndicatorBar" class="hidden md:flex items-center gap-2 px-2.5 py-1 rounded-full bg-sidebar border border-editorial text-[11px] text-ink-secondary">
+        <div id="presenceAvatarsStack" class="flex -space-x-1.5"></div>
+        <span id="presenceActivityText" class="truncate max-w-[200px]">Editando sección activa</span>
+      </div>
+
+      <!-- Collaborate / Auth Modal Trigger -->
+      <button type="button" id="btnOpenCollab" onclick="openCollabModal()" class="py-1.5 px-3 rounded-xl bg-amber-soft text-amber-accent hover:opacity-90 text-xs font-semibold transition flex items-center gap-1.5 border border-editorial">
+        <i data-lucide="users" class="w-3.5 h-3.5"></i>
+        <span id="collabBtnLabel">Colaborar por Correo</span>
+      </button>
+
+      <!-- No-Code Free Cloud Setup Button ("☁️ Nube") -->
+      <button type="button" id="btnOpenFreeCloud" onclick="openFreeCloudModal()" title="Conectar Firebase gratis sin tocar código" class="py-1.5 px-3 rounded-xl bg-teal-soft text-teal-accent hover:opacity-90 text-xs font-semibold transition flex items-center gap-1.5 border border-editorial">
+        <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
+        <span class="hidden sm:inline">Nube</span>
+      </button>
+
+      <!-- Install PWA App Button ("📲 Instalar App") -->
+      <button type="button" id="btnInstallApp" onclick="handleInstallAppClick()" title="Instalar como aplicación en tu celular o PC" class="py-1.5 px-3 rounded-xl bg-amber-accent text-white hover:opacity-95 text-xs font-semibold transition flex items-center gap-1.5 shadow-sm">
+        <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+        <span>Instalar App</span>
+      </button>
+
+      <!-- 3-Step Guided Tour Trigger -->
+      <button type="button" onclick="startGuidedTour(0)" title="Recorrido guiado de 3 pasos" class="p-2 rounded-xl border border-editorial hover-editorial text-ink-secondary transition">
+        <i data-lucide="help-circle" class="w-4 h-4"></i>
+      </button>
+
+      <!-- Theme Switcher -->
+      <button type="button" onclick="toggleTheme()" title="Alternar Noche Azul / Claridad Azul" class="p-2 rounded-xl border border-editorial hover-editorial text-ink-secondary transition">
+        <i id="themeIcon" data-lucide="sun" class="w-4 h-4"></i>
+      </button>
+
+      <!-- Zen Mode -->
+      <button type="button" onclick="toggleZenMode()" title="Modo Zen sin distracciones" class="p-2 rounded-xl border border-editorial hover-editorial text-ink-secondary transition flex items-center gap-1.5 text-xs">
+        <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+        <span class="hidden xl:inline font-medium">Modo Zen</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MAIN 3-COLUMN WORKSPACE SHELL
+       ======================================================================== -->
+  <div id="appShell" class="flex-1 flex overflow-hidden relative">
+
+    <!-- ======================================================================
+         LEFT SIDEBAR: BIBLIOTECA, ESQUEMA VIVO ARRASTRABLE & #TAGS
+         ====================================================================== -->
+    <aside id="leftSidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-80 max-w-[86vw] bg-sidebar border-r border-editorial flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+      <!-- Brand Header & Active Document Selector -->
+      <div class="p-3.5 border-b border-editorial space-y-2.5">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-xl bg-amber-soft text-amber-accent flex items-center justify-center">
+              <i data-lucide="feather" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <h1 class="font-serif font-bold text-sm text-ink leading-tight">Logos &amp; Trama</h1>
+              <p class="text-[10px] text-ink-muted">Estudio Local-First &amp; Colaborativo</p>
+            </div>
+          </div>
+          <button type="button" onclick="openTemplateModal()" class="py-1.5 px-2.5 rounded-xl bg-amber-accent text-white text-xs font-semibold hover:opacity-95 transition flex items-center gap-1 shadow-sm">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            <span>Nuevo</span>
+          </button>
+        </div>
+
+        <!-- Document Switcher Dropdown + Delete -->
+        <div class="flex items-center gap-1.5">
+          <select id="activeDocumentSelect" onchange="selectDocument(this.value)" class="flex-1 min-w-0 px-2.5 py-1.5 rounded-xl bg-input border border-editorial text-xs font-semibold text-ink focus:outline-none truncate">
+          </select>
+          <button type="button" onclick="confirmDeleteCurrentDocument()" title="Eliminar documento actual" class="p-1.5 rounded-xl bg-input border border-editorial hover:text-rose-500 text-ink-muted transition shrink-0">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Draggable Live Outline ("Esquema vivo arrastrable") -->
+      <div id="outlinePanelTourTarget" class="flex-1 overflow-y-auto p-3.5 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-ink-secondary flex items-center gap-1.5">
+            <i data-lucide="list-tree" class="w-3.5 h-3.5 text-amber-accent"></i>
+            <span>Esquema Vivo</span>
+          </span>
+          <button type="button" onclick="addNewChapterBlock()" class="text-[11px] font-semibold text-teal-accent hover:underline flex items-center gap-1">
+            <i data-lucide="plus-circle" class="w-3 h-3"></i>
+            <span>Capítulo</span>
+          </button>
+        </div>
+
+        <!-- View Toggle: Single Active Chapter vs Full Stacked Manuscript -->
+        <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-canvas border border-editorial text-[11px] font-medium">
+          <button type="button" id="btnFocusSingleChapter" onclick="setChapterRenderMode('single')" class="py-1 px-2 rounded-lg bg-elevated text-ink shadow-sm transition">
+            Capítulo activo
+          </button>
+          <button type="button" id="btnFocusAllChapters" onclick="setChapterRenderMode('all')" class="py-1 px-2 rounded-lg text-ink-muted hover:text-ink transition">
+            Manuscrito completo
+          </button>
+        </div>
+
+        <!-- Tag Filter Bar ("Etiquetas temáticas cruzadas #tags") -->
+        <div id="sidebarTagFilterSection" class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-mono uppercase tracking-wider text-ink-muted">Filtrar por #tag</span>
+            <button type="button" id="clearTagFilterBtn" onclick="setActiveTagFilter(null)" class="hidden text-[10px] text-amber-accent hover:underline">Limpiar</button>
+          </div>
+          <div id="sidebarTagsContainer" class="flex flex-wrap gap-1"></div>
+        </div>
+
+        <!-- Draggable Chapters List -->
+        <div id="draggableOutlineList" class="space-y-2">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+
+      <!-- User Identity Footer -->
+      <div class="p-3 border-t border-editorial bg-canvas/50 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <div id="sidebarUserAvatar" class="w-7 h-7 rounded-full bg-teal-accent text-white font-bold text-[11px] flex items-center justify-center shrink-0">AU</div>
+          <div class="min-w-0">
+            <p id="sidebarUserName" class="text-xs font-semibold text-ink truncate">Autor Local</p>
+            <p id="sidebarUserEmail" class="text-[10px] text-ink-muted truncate">modo-local@estudio.org</p>
+          </div>
+        </div>
+        <button type="button" onclick="openCollabModal()" title="Cambiar cuenta o correo" class="p-1.5 rounded-lg hover-editorial text-ink-muted hover:text-ink transition">
+          <i data-lucide="settings-2" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ======================================================================
+         CENTER WORKSPACE: EDITOR DE CAPÍTULOS O MAPA CONCEPTUAL
+         ====================================================================== -->
+    <main id="centerWorkspace" class="flex-1 flex flex-col min-w-0 bg-canvas relative">
+
+      <!-- ====================================================================
+           VIEW A: RICH LITERARY & DIALOGUE EDITOR
+           ==================================================================== -->
+      <div id="editorViewContainer" class="flex-1 flex flex-col min-h-0">
+        <!-- Editorial Formatting Toolbar -->
+        <div id="formattingToolbar" class="px-4 sm:px-6 py-1.5 border-b border-editorial bg-sidebar/50 flex items-center gap-1 overflow-x-auto">
+          <button type="button" onmousedown="event.preventDefault(); execEditorCmd('bold')" title="Negrita (Ctrl+B)" class="p-2 rounded-lg hover-editorial text-ink-secondary hover:text-ink transition shrink-0">
+            <i data-lucide="bold" class="w-4 h-4"></i>
+          </button>
+          <button type="button" onmousedown="event.preventDefault(); execEditorCmd('italic')" title="Cursiva (Ctrl+I)" class="p-2 rounded-lg hover-editorial text-ink-secondary hover:text-ink transition shrink-0">
+            <i data-lucide="italic" class="w-4 h-4"></i>
+          </button>
+          <button type="button" onmousedown="event.preventDefault(); execBlockCmd('H2')" title="Subtítulo de sección (H2)" class="px-2 py-1.5 rounded-lg hover-editorial text-ink-secondary hover:text-ink font-serif font-bold text-xs transition shrink-0">
+            H2
+          </button>
+          <button type="button" onmousedown="event.preventDefault(); execBlockCmd('BLOCKQUOTE')" title="Cita textual" class="p-2 rounded-lg hover-editorial text-ink-secondary hover:text-ink transition shrink-0">
+            <i data-lucide="quote" class="w-4 h-4"></i>
+          </button>
+          <button type="button" onmousedown="event.preventDefault(); execEditorCmd('insertUnorderedList')" title="Lista con viñetas" class="p-2 rounded-lg hover-editorial text-ink-secondary hover:text-ink transition shrink-0">
+            <i data-lucide="list" class="w-4 h-4"></i>
+          </button>
+
+          <div class="h-4 w-px bg-editorial-strong mx-1 shrink-0"></div>
+
+          <!-- Insert Socratic Dialogue Block CTA -->
+          <button type="button" onclick="insertSocraticDialogueInActiveChapter()" class="px-2.5 py-1.5 rounded-xl bg-amber-soft text-amber-accent hover:opacity-90 text-xs font-semibold transition flex items-center gap-1.5 shrink-0">
+            <i data-lucide="messages-square" class="w-3.5 h-3.5"></i>
+            <span>+ Bloque Diálogo Socrático</span>
+          </button>
+        </div>
+
+        <!-- Scrollable Manuscript Area -->
+        <div id="editorScrollContainer" class="flex-1 overflow-y-auto px-5 sm:px-10 md:px-14 py-8">
+          <div class="max-w-3xl mx-auto">
+            <!-- Category Badge & Document Title -->
+            <div class="flex items-center gap-2 mb-3 no-print">
+              <select id="docCategorySelect" onchange="handleDocHeaderChange()" class="px-3 py-1 rounded-full text-xs font-semibold bg-teal-soft text-teal-accent border border-editorial focus:outline-none cursor-pointer">
+                <option value="Filosofía">Filosofía</option>
+                <option value="Psicología">Psicología</option>
+                <option value="Narrativa">Narrativa</option>
+              </select>
+              <span id="chapterModeBadge" class="text-[11px] font-mono text-ink-muted">Enfoque: Capítulo activo</span>
+            </div>
+
+            <textarea id="docTitleInput" rows="1" oninput="autoResizeTextarea(this); handleDocHeaderChange()" placeholder="Título de la obra o reflexión..."
+              class="w-full bg-transparent font-serif text-3xl sm:text-4xl font-bold text-ink placeholder:text-ink-muted/50 focus:outline-none resize-none leading-tight mb-2"></textarea>
+
+            <textarea id="docSubtitleInput" rows="1" oninput="autoResizeTextarea(this); handleDocHeaderChange()" placeholder="Premisa central, epígrafe o subtítulo..."
+              class="w-full bg-transparent font-serif italic text-base sm:text-lg text-ink-secondary placeholder:text-ink-muted/50 focus:outline-none resize-none leading-relaxed mb-8 pb-5 border-b border-editorial"></textarea>
+
+            <!-- Chapters & Socratic Dialogues Render Container -->
+            <div id="chaptersEditorList" class="space-y-10">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Rhythm & Depth Metrics Bar ("Métricas de ritmo y profundidad") -->
+        <div id="bottomMetricsBar" class="px-4 sm:px-6 py-2 border-t border-editorial bg-sidebar/70 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="flex items-center gap-4 flex-wrap text-ink-secondary">
+            <span><strong id="metricTotalWords" class="text-ink font-mono">0</strong> palabras</span>
+            <span><strong id="metricReadTime" class="text-ink font-mono">0 min</strong> lectura</span>
+            <span title="Porcentaje de palabras únicas frente al total"><strong id="metricLexicalRichness" class="text-teal-accent font-mono">0%</strong> riqueza léxica</span>
+          </div>
+
+          <!-- Visual Distribution Bar: Prosa vs Diálogo Socrático vs Notas -->
+          <div class="flex items-center gap-2.5">
+            <div class="hidden sm:flex items-center gap-2 text-[10px] text-ink-muted">
+              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-slate-500"></span>Prosa</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-blue-500"></span>Diálogo</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-sky-400"></span>Notas</span>
+            </div>
+            <div class="w-28 h-2 rounded-full bg-canvas overflow-hidden flex border border-editorial" title="Distribución: Prosa / Diálogo Socrático / Notas">
+              <div id="distBarProse" class="bg-slate-500 h-full transition-all" style="width: 70%"></div>
+              <div id="distBarDialogue" class="bg-blue-500 h-full transition-all" style="width: 20%"></div>
+              <div id="distBarNotes" class="bg-sky-400 h-full transition-all" style="width: 10%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====================================================================
+           VIEW B: INTERACTIVE CONCEPT MAP ("Tablero de conexiones / Mapa conceptual")
+           ==================================================================== -->
+      <div id="conceptMapViewContainer" class="hidden flex-1 flex flex-col min-h-0">
+        <!-- Map Toolbar -->
+        <div class="px-4 py-2.5 border-b border-editorial bg-sidebar/70 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <button type="button" onclick="addConceptNode()" class="px-3 py-1.5 rounded-xl bg-amber-accent text-white text-xs font-semibold hover:opacity-95 transition flex items-center gap-1.5 shadow-sm">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>Nuevo Nodo</span>
+            </button>
+
+            <button type="button" id="btnConnectNodesMode" onclick="toggleConnectMode()" class="px-3 py-1.5 rounded-xl bg-elevated border border-editorial hover-editorial text-xs font-semibold text-ink transition flex items-center gap-1.5">
+              <i data-lucide="git-commit-horizontal" class="w-3.5 h-3.5 text-teal-accent"></i>
+              <span id="connectModeLabel">Conectar Nodos</span>
+            </button>
+
+            <select id="connectionRelationSelect" class="px-2.5 py-1.5 rounded-xl bg-input border border-editorial text-xs text-ink focus:outline-none">
+              <option value="causa">relación: causa</option>
+              <option value="contradice">relación: contradice</option>
+              <option value="evoluciona a">relación: evoluciona a</option>
+              <option value="refleja">relación: refleja</option>
+            </select>
+          </div>
+          <p class="text-[11px] text-ink-muted">Arrastra los nodos para organizar ideas, personajes o tensiones filosóficas.</p>
+        </div>
+
+        <!-- Interactive Map Canvas -->
+        <div id="conceptMapSurface" class="flex-1 relative overflow-auto min-h-[450px]">
+          <svg id="conceptMapEdgesSvg" class="absolute inset-0 w-full h-full pointer-events-none" style="min-width: 1200px; min-height: 800px;">
+            <defs>
+              <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                <polygon points="0 0, 10 3.5, 0 7" fill="#3B82F6" />
+              </marker>
+            </defs>
+          </svg>
+          <div id="conceptMapNodesLayer" class="relative" style="min-width: 1200px; min-height: 800px;">
+            <!-- Draggable Concept Nodes rendered here -->
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- ======================================================================
+         RIGHT SIDEBAR: BRÚJULA CREATIVA (5 PESTAÑAS)
+         ====================================================================== -->
+    <aside id="rightSidebar" class="fixed lg:static inset-y-0 right-0 z-40 w-96 max-w-[92vw] bg-sidebar border-l border-editorial flex flex-col transform translate-x-full lg:translate-x-0 transition-transform duration-200">
+      <div class="px-4 py-3 border-b border-editorial flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i data-lucide="compass" class="w-4 h-4 text-amber-accent"></i>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-ink">Brújula Creativa</h2>
+        </div>
+        <button type="button" onclick="closeMobileDrawers()" class="lg:hidden p-1.5 rounded-lg hover-editorial text-ink-secondary">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- 5 Interactive Tabs -->
+      <nav class="grid grid-cols-5 border-b border-editorial bg-canvas/40 px-1 pt-1 text-[11px] font-medium">
+        <button type="button" data-rtab="rumbo" onclick="switchRightTab('rumbo')" class="rtab-btn py-2 px-1 flex flex-col items-center gap-1 border-b-2 border-blue-500 text-amber-accent font-semibold transition">
+          <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+          <span>Rumbo</span>
+        </button>
+        <button type="button" data-rtab="notas" onclick="switchRightTab('notas')" class="rtab-btn py-2 px-1 flex flex-col items-center gap-1 border-b-2 border-transparent text-ink-muted hover:text-ink transition">
+          <i data-lucide="sticky-note" class="w-3.5 h-3.5"></i>
+          <span>Notas</span>
+        </button>
+        <button type="button" data-rtab="influencias" onclick="switchRightTab('influencias')" class="rtab-btn py-2 px-1 flex flex-col items-center gap-1 border-b-2 border-transparent text-ink-muted hover:text-ink transition">
+          <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+          <span>Influencias</span>
+        </button>
+        <button type="button" data-rtab="versiones" onclick="switchRightTab('versiones')" class="rtab-btn py-2 px-1 flex flex-col items-center gap-1 border-b-2 border-transparent text-ink-muted hover:text-ink transition">
+          <i data-lucide="git-compare" class="w-3.5 h-3.5"></i>
+          <span>Versiones</span>
+        </button>
+        <button type="button" data-rtab="mentor" onclick="switchRightTab('mentor')" class="rtab-btn py-2 px-1 flex flex-col items-center gap-1 border-b-2 border-transparent text-ink-muted hover:text-ink transition">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+          <span>Mentor IA</span>
+        </button>
+      </nav>
+
+      <!-- Tab Panels Container -->
+      <div class="flex-1 overflow-y-auto p-4">
+
+        <!-- TAB 1: RUMBO -->
+        <section id="rtab-rumbo" class="rtab-panel space-y-4">
+          <div class="p-3.5 rounded-2xl bg-elevated border border-editorial shadow-editorial space-y-2">
+            <label class="text-[11px] font-bold uppercase tracking-wider text-amber-accent flex items-center gap-1.5">
+              <i data-lucide="target" class="w-3.5 h-3.5"></i>
+              <span>Tesis Central / Conflicto</span>
+            </label>
+            <textarea id="rumboTesisInput" rows="3" oninput="handleRumboChange()" placeholder="¿Cuál es la pregunta filosófica, hipótesis psicológica o conflicto central?"
+              class="w-full bg-input border border-editorial rounded-xl p-2.5 text-xs text-ink leading-relaxed focus:outline-none resize-none"></textarea>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-elevated border border-editorial space-y-2">
+            <label class="text-[11px] font-bold uppercase tracking-wider text-ink-secondary">Tono y Atmósfera</label>
+            <select id="rumboTonoSelect" onchange="handleRumboChange()" class="w-full px-3 py-2 rounded-xl bg-input border border-editorial text-xs text-ink focus:outline-none">
+              <option value="Contemplativo">Contemplativo</option>
+              <option value="Analítico">Analítico</option>
+              <option value="Introspectivo">Introspectivo</option>
+              <option value="Dramático">Dramático</option>
+              <option value="Poético">Poético</option>
+            </select>
+          </div>
+
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-ink">Hitos del Rumbo</h3>
+              <span id="hitosPctLabel" class="text-[11px] font-mono text-teal-accent font-semibold">0%</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-canvas overflow-hidden border border-editorial">
+              <div id="hitosPctBar" class="h-full bg-teal-accent transition-all duration-300" style="width: 0%"></div>
+            </div>
+
+            <form onsubmit="addMilestone(event)" class="p-3 rounded-2xl bg-elevated border border-editorial space-y-2">
+              <input type="text" id="newHitoTitle" required placeholder="Nuevo hito o etapa..." class="w-full px-2.5 py-1.5 rounded-lg bg-input border border-editorial text-xs text-ink focus:outline-none" />
+              <input type="text" id="newHitoDesc" placeholder="Meta de esta etapa..." class="w-full px-2.5 py-1.5 rounded-lg bg-input border border-editorial text-xs text-ink focus:outline-none" />
+              <button type="submit" class="w-full py-1.5 px-3 rounded-lg bg-amber-soft text-amber-accent font-semibold text-xs hover:opacity-90 transition">
+                + Añadir Hito
+              </button>
+            </form>
+
+            <div id="hitosListContainer" class="space-y-2"></div>
+          </div>
+        </section>
+
+        <!-- TAB 2: NOTAS MARGINALES -->
+        <section id="rtab-notas" class="rtab-panel hidden space-y-4">
+          <form onsubmit="addMarginalNote(event)" class="p-3.5 rounded-2xl bg-elevated border border-editorial shadow-editorial space-y-2.5">
+            <div id="linkedQuotePreviewBox" class="hidden p-2 rounded-lg bg-amber-soft border-l-2 border-blue-500 text-[11px] font-serif italic text-ink-secondary flex items-start justify-between gap-2">
+              <span id="linkedQuotePreviewText" class="line-clamp-2"></span>
+              <button type="button" onclick="clearLinkedQuote()" class="text-ink-muted hover:text-rose-500"><i data-lucide="x" class="w-3 h-3"></i></button>
+            </div>
+            <textarea id="newNoteText" rows="3" required placeholder="Escribe una reflexión al margen o comentario para tus coautores..."
+              class="w-full p-2.5 rounded-xl bg-input border border-editorial text-xs text-ink leading-relaxed focus:outline-none resize-none"></textarea>
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-ncolor="amber" onclick="selectNoteColor('amber')" class="ncolor-btn w-5 h-5 rounded-full bg-blue-500 ring-2 ring-offset-2 ring-blue-500"></button>
+                <button type="button" data-ncolor="teal" onclick="selectNoteColor('teal')" class="ncolor-btn w-5 h-5 rounded-full bg-sky-500 opacity-65"></button>
+                <button type="button" data-ncolor="indigo" onclick="selectNoteColor('indigo')" class="ncolor-btn w-5 h-5 rounded-full bg-indigo-500 opacity-65"></button>
+              </div>
+              <button type="submit" class="py-1.5 px-3.5 rounded-xl bg-amber-accent text-white text-xs font-semibold hover:opacity-95 transition">
+                Fijar Nota
+              </button>
+            </div>
+          </form>
+          <div id="notesListContainer" class="space-y-2.5"></div>
+        </section>
+
+        <!-- TAB 3: INFLUENCIAS -->
+        <section id="rtab-influencias" class="rtab-panel hidden space-y-4">
+          <form onsubmit="addInfluence(event)" class="p-3.5 rounded-2xl bg-elevated border border-editorial shadow-editorial space-y-2">
+            <input type="text" id="infAutorInput" required placeholder="Autor y Obra (ej. Carl Jung — Tipos Psicológicos)" class="w-full px-3 py-1.5 rounded-xl bg-input border border-editorial text-xs text-ink focus:outline-none" />
+            <textarea id="infCitaInput" rows="2" required placeholder="Cita o concepto medular..." class="w-full p-2.5 rounded-xl bg-input border border-editorial text-xs font-serif italic text-ink focus:outline-none resize-none"></textarea>
+            <input type="text" id="infConexionInput" placeholder="Conexión con este manuscrito..." class="w-full px-3 py-1.5 rounded-xl bg-input border border-editorial text-xs text-ink focus:outline-none" />
+            <button type="submit" class="w-full py-2 px-3 rounded-xl bg-teal-soft text-teal-accent font-semibold text-xs hover:opacity-90 transition">
+              + Guardar Influencia
+            </button>
+          </form>
+          <div id="influencesListContainer" class="space-y-2.5"></div>
+        </section>
+
+        <!-- TAB 4: VERSIONES, DIFF COMPARATOR & EXPORT -->
+        <section id="rtab-versiones" class="rtab-panel hidden space-y-5">
+          <!-- Snapshots & Visual Diff -->
+          <div class="p-3.5 rounded-2xl bg-elevated border border-editorial shadow-editorial space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-ink">Instantáneas y Diff</h3>
+              <button type="button" onclick="openDiffComparatorModal()" class="px-2.5 py-1 rounded-lg bg-teal-soft text-teal-accent font-semibold text-[11px] hover:opacity-90 transition flex items-center gap-1">
+                <i data-lucide="git-compare" class="w-3 h-3"></i>
+                <span>Comparar (Diff)</span>
+              </button>
+            </div>
+
+            <form onsubmit="createSnapshot(event)" class="flex gap-1.5">
+              <input type="text" id="snapshotTitleInput" placeholder="Nombre de instantánea..." class="flex-1 px-2.5 py-1.5 rounded-xl bg-input border border-editorial text-xs text-ink focus:outline-none" />
+              <button type="submit" class="px-3 py-1.5 rounded-xl bg-amber-accent text-white text-xs font-semibold hover:opacity-95 transition">
+                Guardar
+              </button>
+            </form>
+
+            <div id="snapshotsListContainer" class="space-y-2 max-h-48 overflow-y-auto"></div>
+          </div>
+
+          <!-- Export & Google Drive JSON Backup -->
+          <div class="p-3.5 rounded-2xl bg-elevated border border-editorial space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-ink">Exportar y Respaldar</h3>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="exportDocument('md')" class="p-2.5 rounded-xl bg-input border border-editorial hover-editorial text-left transition">
+                <span class="block text-xs font-bold text-ink">Markdown <span class="font-mono text-[10px] text-amber-accent">.md</span></span>
+                <span class="text-[10px] text-ink-muted">Con rumbo y diálogos</span>
+              </button>
+              <button type="button" onclick="exportDocument('html')" class="p-2.5 rounded-xl bg-input border border-editorial hover-editorial text-left transition">
+                <span class="block text-xs font-bold text-ink">Web Editorial <span class="font-mono text-[10px] text-amber-accent">.html</span></span>
+                <span class="text-[10px] text-ink-muted">Maquetado literario</span>
+              </button>
+              <button type="button" onclick="exportDocument('txt')" class="p-2.5 rounded-xl bg-input border border-editorial hover-editorial text-left transition">
+                <span class="block text-xs font-bold text-ink">Texto Plano <span class="font-mono text-[10px] text-amber-accent">.txt</span></span>
+                <span class="text-[10px] text-ink-muted">Lectura universal</span>
+              </button>
+              <button type="button" onclick="exportDocument('json')" class="p-2.5 rounded-xl bg-input border border-editorial hover-editorial text-left transition">
+                <span class="block text-xs font-bold text-ink">Respaldo Drive <span class="font-mono text-[10px] text-teal-accent">.json</span></span>
+                <span class="text-[10px] text-ink-muted">Proyecto completo</span>
+              </button>
+            </div>
+
+            <div class="flex gap-2">
+              <button type="button" onclick="window.print()" class="flex-1 py-2 px-3 rounded-xl bg-amber-soft text-amber-accent text-xs font-semibold hover:opacity-90 transition flex items-center justify-center gap-1.5">
+                <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                <span>Imprimir / PDF</span>
+              </button>
+              <label class="flex-1 py-2 px-3 rounded-xl bg-input border border-editorial hover-editorial text-ink text-xs font-semibold transition flex items-center justify-center gap-1.5 cursor-pointer">
+                <i data-lucide="upload" class="w-3.5 h-3.5 text-teal-accent"></i>
+                <span>Importar .json</span>
+                <input type="file" accept=".json" onchange="importJsonBackup(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: MENTOR IA -->
+        <section id="rtab-mentor" class="rtab-panel hidden space-y-4">
+          <div class="p-3.5 rounded-2xl bg-elevated border border-editorial shadow-editorial space-y-2.5">
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 rounded-lg bg-amber-soft text-amber-accent flex items-center justify-center">
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <h3 class="text-xs font-bold text-ink">Mentor Socrático &amp; Narrativo</h3>
+                <p class="text-[11px] text-ink-muted">Diálogo intelectual sobre tu escrito</p>
+              </div>
+            </div>
+
+            <div id="mentorPassageFocusBox" class="hidden p-2.5 rounded-xl bg-amber-soft border-l-2 border-blue-500 text-[11px] font-serif italic text-ink-secondary">
+              <div class="flex items-center justify-between mb-1 not-italic font-sans font-semibold text-amber-accent text-[10px]">
+                <span>Pasaje seleccionado para análisis:</span>
+                <button type="button" onclick="clearMentorPassage()" class="hover:underline">Quitar</button>
+              </div>
+              <p id="mentorPassageText" class="line-clamp-3"></p>
+            </div>
+
+            <div class="space-y-1.5">
+              <button type="button" onclick="runMentorAI('socratic')" class="w-full p-2.5 rounded-xl bg-input border border-editorial hover-editorial text-left transition flex items-start gap-2.5">
+                <i data-lucide="help-circle" class="w-4 h-4 text-amber-accent shrink-0 mt-0.5"></i>
+                <div>
+                  <p class="text-xs font-semibold text-ink">Preguntas Socráticas</p>
+                  <p class="text-[11px] text-ink-muted">Desafía supuestos y abre nuevas vetas filosóficas.</p>
+                </div>
+              </button>
+
+              <button type="button" onclick="runMentorAI('psychology')" class="w-full p-2.5 rounded-xl bg-input border border-editorial hover-editorial text-left transition flex items-start gap-2.5">
+                <i data-lucide="brain" class="w-4 h-4 text-teal-accent shrink-0 mt-0.5"></i>
+                <div>
+                  <p class="text-xs font-semibold text-ink">Profundidad Psicológica</p>
+                  <p class="text-[11px] text-ink-muted">Explora subtexto, sesgos cognitivos o motivaciones.</p>
+                </div>
+              </button>
+
+              <button type="button" onclick="runMentorAI('next_step')" class="w-full p-2.5 rounded-xl bg-input border border-editorial hover-editorial text-left transition flex items-start gap-2.5">
+                <i data-lucide="compass" class="w-4 h-4 text-indigo-500 shrink-0 mt-0.5"></i>
+                <div>
+                  <p class="text-xs font-semibold text-ink">Sugerir Siguiente Paso</p>
+                  <p class="text-[11px] text-ink-muted">Propone el siguiente movimiento estructural o narrativo.</p>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <div id="mentorLoadingIndicator" class="hidden p-4 rounded-2xl bg-elevated border border-editorial text-center space-y-2">
+            <div class="inline-block w-5 h-5 border-2 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+            <p class="text-xs font-medium text-ink">El Mentor está examinando tus ideas...</p>
+          </div>
+
+          <div id="mentorOutputList" class="space-y-3"></div>
+        </section>
+
+      </div>
+    </aside>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 1: + NUEVO DOCUMENTO (4 Structured Templates)
+       ======================================================================== -->
+  <div id="templateModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm hidden">
+    <div class="bg-elevated border border-editorial rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-editorial flex items-center justify-between">
+        <div>
+          <h3 class="font-serif text-lg font-bold text-ink">Crear Nuevo Escrito</h3>
+          <p class="text-xs text-ink-muted">Selecciona una arquitectura inicial con capítulos e hitos preconfigurados</p>
+        </div>
+        <button type="button" onclick="closeModal('templateModal')" class="p-2 rounded-xl hover-editorial text-ink-muted">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-6 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <button type="button" onclick="createNewDocument('filosofia')" class="p-4 rounded-2xl bg-input border border-editorial hover:border-blue-500 text-left transition space-y-1.5">
+          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-soft text-amber-accent">Filosofía</span>
+          <h4 class="font-serif font-bold text-base text-ink">Ensayo Filosófico</h4>
+          <p class="text-xs text-ink-secondary">Estructura dialéctica en 3 capítulos: <strong>Tesis, Antítesis y Síntesis</strong>.</p>
+        </button>
+        <button type="button" onclick="createNewDocument('psicologia')" class="p-4 rounded-2xl bg-input border border-editorial hover:border-sky-500 text-left transition space-y-1.5">
+          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-teal-soft text-teal-accent">Psicología</span>
+          <h4 class="font-serif font-bold text-base text-ink">Reflexión Psicológica</h4>
+          <p class="text-xs text-ink-secondary">Indagación estructurada en: <strong>Observación, Análisis Interno e Insight</strong>.</p>
+        </button>
+        <button type="button" onclick="createNewDocument('narrativa')" class="p-4 rounded-2xl bg-input border border-editorial hover:border-indigo-500 text-left transition space-y-1.5">
+          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">Narrativa</span>
+          <h4 class="font-serif font-bold text-base text-ink">Historia / Relato</h4>
+          <p class="text-xs text-ink-secondary">Arco narrativo en 5 actos: <strong>Premisa, Detonante, Tensión, Clímax y Desenlace</strong>.</p>
+        </button>
+        <button type="button" onclick="createNewDocument('blanco')" class="p-4 rounded-2xl bg-input border border-editorial hover:border-slate-500 text-left transition space-y-1.5">
+          <span class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-sidebar text-ink-secondary">Libre</span>
+          <h4 class="font-serif font-bold text-base text-ink">Lienzo en Blanco</h4>
+          <p class="text-xs text-ink-secondary">Un único bloque limpio para escritura libre sin estructura previa.</p>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 2: COMPARADOR VISUAL DE VERSIONES (DIFF)
+       ======================================================================== -->
+  <div id="diffComparatorModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm hidden">
+    <div class="bg-elevated border border-editorial rounded-2xl shadow-2xl w-full max-w-3xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 border-b border-editorial flex items-center justify-between">
+        <div>
+          <h3 class="font-serif text-lg font-bold text-ink">Comparador Visual de Versiones (Diff)</h3>
+          <p class="text-xs text-ink-muted">Audita cambios palabra por palabra entre instantáneas guardadas o el borrador actual</p>
+        </div>
+        <button type="button" onclick="closeModal('diffComparatorModal')" class="p-2 rounded-xl hover-editorial text-ink-muted">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-4 border-b border-editorial bg-sidebar/50 grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-[11px] font-semibold text-ink-secondary mb-1">Versión Base (Anterior)</label>
+          <select id="diffBaseSelect" onchange="renderVisualDiff()" class="w-full px-3 py-2 rounded-xl bg-input border border-editorial text-xs text-ink focus:outline-none"></select>
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-ink-secondary mb-1">Versión Comparada (Posterior)</label>
+          <select id="diffTargetSelect" onchange="renderVisualDiff()" class="w-full px-3 py-2 rounded-xl bg-input border border-editorial text-xs text-ink focus:outline-none"></select>
+        </div>
+      </div>
+
+      <div id="diffOutputContainer" class="flex-1 overflow-y-auto p-6 font-serif text-sm leading-relaxed space-y-2">
+        <!-- Rendered word-level diff -->
+      </div>
+
+      <div class="px-6 py-3.5 border-t border-editorial bg-sidebar/40 flex items-center justify-between">
+        <div class="flex items-center gap-3 text-[11px] font-mono">
+          <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">+ Añadido</span>
+          <span class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-700 dark:text-rose-300 line-through">- Eliminado</span>
+        </div>
+        <button type="button" onclick="restoreSelectedBaseVersion()" class="px-4 py-2 rounded-xl bg-amber-accent text-white text-xs font-semibold hover:opacity-95 transition">
+          Restaurar Versión Base
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 3: COLABORACIÓN POR CORREO Y CUENTA CLOUD (FIREBASE)
+       ======================================================================== -->
+  <div id="collabModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm hidden">
+    <div class="bg-elevated border border-editorial rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden">
+      <div class="px-6 py-4 border-b border-editorial flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-base text-ink">Colaboración por Correo y Nube</h3>
+          <p class="text-xs text-ink-muted">Identifícate con tu correo o invita coautores a editar este escrito</p>
+        </div>
+        <button type="button" onclick="closeModal('collabModal')" class="p-2 rounded-xl hover-editorial text-ink-muted">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-5 max-h-[82vh] overflow-y-auto">
+        <!-- Identity / Sign-in Box -->
+        <div class="p-4 rounded-2xl bg-sidebar border border-editorial space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-ink">Tu Identidad de Autor</span>
+            <span id="cloudAuthBadge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-teal-soft text-teal-accent">Modo Local Activo</span>
+          </div>
+
+          <form onsubmit="handleQuickIdentitySubmit(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input type="text" id="collabUserNameInput" required placeholder="Tu nombre o seudónimo" class="px-3 py-2 rounded-xl bg-input border border-editorial text-xs text-ink focus:outline-none" />
+            <input type="email" id="collabUserEmailInput" required placeholder="tu.correo@ejemplo.com" class="px-3 py-2 rounded-xl bg-input border border-editorial text-xs text-ink focus:outline-none" />
+            <button type="submit" class="sm:col-span-2 py-2 px-3 rounded-xl bg-teal-accent text-white text-xs font-semibold hover:opacity-95 transition">
+              Conectar Correo y Sincronizar en la Nube
+            </button>
+          </form>
+
+          <button type="button" onclick="handleGoogleSignIn()" class="w-full py-2 px-3 rounded-xl bg-input border border-editorial hover-editorial text-xs font-semibold text-ink transition flex items-center justify-center gap-2">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24">
+              <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+              <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.1.74-2.51 1.18-4.22 1.18-3.24 0-5.99-2.19-6.97-5.13H1.01v3.14C3.05 21.23 7.24 24 12 24Z"/>
+              <path fill="#FBBC05" d="M5.03 14.04c-.25-.74-.39-1.54-.39-2.36 0-.82.14-1.62.39-2.36V6.18H1.01C.37 7.45 0 8.88 0 10.38s.37 2.93 1.01 4.2l4.02-3.14Z"/>
+              <path fill="#EA4335" d="M12 4.75c1.79 0 3.41.62 4.68 1.82l3.51-3.51C18.07 1.19 15.3 0 12 0 7.24 0 3.05 2.77 1.01 6.82l4.02 3.14c.98-2.94 3.73-5.21 6.97-5.21Z"/>
+            </svg>
+            <span>Continuar con Google</span>
+          </button>
+        </div>
+
+        <!-- Invite Co-Authors by Email -->
+        <form onsubmit="inviteCollaboratorByEmail(event)" class="space-y-2">
+          <label class="block text-xs font-semibold text-ink">Invitar coautores por correo electrónico</label>
+          <div class="flex gap-2">
+            <input type="email" id="inviteEmailInput" required placeholder="coautor@ejemplo.com" class="flex-1 px-3 py-2 rounded-xl bg-input border border-editorial text-xs text-ink focus:outline-none" />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-amber-accent text-white text-xs font-semibold hover:opacity-95 transition">
+              Invitar
+            </button>
+          </div>
+        </form>
+
+        <!-- Collaborators Access List -->
+        <div class="space-y-2">
+          <h4 class="text-[11px] font-bold uppercase tracking-wider text-ink-muted">Personas con acceso a este manuscrito</h4>
+          <div id="collaboratorsListContainer" class="space-y-1.5"></div>
+        </div>
+
+        <!-- Copy Workspace Link -->
+        <div class="pt-3 border-t border-editorial flex items-center justify-between gap-2">
+          <span class="text-xs text-ink-secondary">Enlace directo al estudio</span>
+          <button type="button" onclick="copyWorkspaceLink()" class="px-3 py-1.5 rounded-xl bg-input border border-editorial hover-editorial text-xs font-semibold text-ink flex items-center gap-1.5">
+            <i data-lucide="link" class="w-3.5 h-3.5 text-amber-accent"></i>
+            <span>Copiar Enlace</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 4: 3-STEP GUIDED TOUR ("Recorrido guiado de 3 pasos")
+       ======================================================================== -->
+  <div id="guidedTourModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none hidden">
+    <div class="pointer-events-auto bg-elevated border-2 border-blue-500 rounded-2xl shadow-2xl w-full max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <span id="tourStepBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-amber-soft text-amber-accent">Paso 1 de 3</span>
+        <button type="button" onclick="closeGuidedTour()" class="text-ink-muted hover:text-ink text-xs">Omitir</button>
+      </div>
+      <div class="space-y-1.5">
+        <h3 id="tourStepTitle" class="font-serif text-lg font-bold text-ink">1. Fija tu Rumbo y Estructura</h3>
+        <p id="tourStepDesc" class="text-xs text-ink-secondary leading-relaxed"></p>
+      </div>
+      <div class="flex items-center justify-between pt-2">
+        <button type="button" id="tourPrevBtn" onclick="stepGuidedTour(-1)" class="px-3 py-1.5 rounded-xl bg-input border border-editorial text-xs font-medium text-ink">
+          Anterior
+        </button>
+        <button type="button" id="tourNextBtn" onclick="stepGuidedTour(1)" class="px-4 py-1.5 rounded-xl bg-amber-accent text-white text-xs font-semibold">
+          Siguiente
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 5: CUSTOM CONFIRM DIALOG
+       ======================================================================== -->
+  <div id="confirmDialogModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm hidden">
+    <div class="bg-elevated border border-editorial rounded-2xl shadow-2xl w-full max-w-sm p-6 space-y-4">
+      <h3 id="confirmDialogTitle" class="font-bold text-sm text-ink">Confirmar</h3>
+      <p id="confirmDialogMsg" class="text-xs text-ink-secondary leading-relaxed"></p>
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeModal('confirmDialogModal')" class="px-3.5 py-2 rounded-xl bg-input border border-editorial text-xs font-medium text-ink">Cancelar</button>
+        <button type="button" id="confirmDialogActionBtn" class="px-3.5 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold">Eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 6: INSTALAR APP EN CELULAR O PC (PWA GUIDE)
+       ======================================================================== -->
+  <div id="installAppModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm hidden">
+    <div class="bg-elevated border border-editorial rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="px-6 py-4 border-b border-editorial flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-amber-soft text-amber-accent flex items-center justify-center">
+            <i data-lucide="smartphone" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="font-serif font-bold text-base text-ink">Instalar Logos &amp; Trama</h3>
+            <p class="text-[11px] text-ink-muted">100% gratis · Sin tiendas de apps · Funciona offline</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('installAppModal')" class="p-2 rounded-xl hover-editorial text-ink-muted">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <p class="text-xs text-ink-secondary leading-relaxed">
+          Esta web está preparada como <strong>Aplicación Web Progresiva (PWA)</strong>. Al instalarla aparecerá con su propio ícono en tu pantalla de inicio y abrirá a pantalla completa:
+        </p>
+
+        <!-- iOS / Safari Instructions -->
+        <div class="p-3.5 rounded-2xl bg-sidebar border border-editorial space-y-2">
+          <p class="text-xs font-bold text-ink flex items-center gap-1.5">
+            <span>En iPhone / iPad (Safari):</span>
+          </p>
+          <ol class="text-xs text-ink-secondary space-y-1.5 list-decimal list-inside">
+            <li>Toca el ícono <strong>Compartir</strong> (el cuadrado con la flecha hacia arriba) en la barra inferior.</li>
+            <li>Desliza hacia abajo y selecciona <strong>«Agregar a pantalla de inicio»</strong>.</li>
+          </ol>
+        </div>
+
+        <!-- Android / PC Instructions -->
+        <div class="p-3.5 rounded-2xl bg-sidebar border border-editorial space-y-2">
+          <p class="text-xs font-bold text-ink flex items-center gap-1.5">
+            <span>En Android (Chrome) o Computadora (Chrome / Edge):</span>
+          </p>
+          <ol class="text-xs text-ink-secondary space-y-1.5 list-decimal list-inside">
+            <li>Abre el menú del navegador (<strong>⋮</strong> arriba a la derecha) o el ícono de instalar en la barra de direcciones.</li>
+            <li>Pulsa <strong>«Instalar aplicación»</strong> o <strong>«Agregar a pantalla principal»</strong>.</li>
+          </ol>
+        </div>
+
+        <button type="button" onclick="closeModal('installAppModal')" class="w-full py-2.5 px-4 rounded-xl bg-amber-accent text-white text-xs font-semibold hover:opacity-95 transition">
+          Entendido
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MODAL 7: NUBE GRATIS SIN CÓDIGO (FIREBASE PASTE CONFIG)
+       ======================================================================== -->
+  <div id="freeCloudModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm hidden">
+    <div class="bg-elevated border border-editorial rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden">
+      <div class="px-6 py-4 border-b border-editorial flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-teal-soft text-teal-accent flex items-center justify-center">
+            <i data-lucide="cloud" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-base text-ink">Conectar Nube Gratis (Sin Código)</h3>
+            <p class="text-[11px] text-ink-muted">Activa la sincronización en vivo entre coautores en 2 minutos</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeModal('freeCloudModal')" class="p-2 rounded-xl hover-editorial text-ink-muted">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+        <!-- 4-Bullet Mini Guide -->
+        <div class="p-3.5 rounded-2xl bg-sidebar border border-editorial space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-ink">¿Cómo obtener tus claves gratuitas?</span>
+            <span id="freeCloudStatusBadge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-soft text-amber-accent">Sin configurar</span>
+          </div>
+          <ul class="text-xs text-ink-secondary space-y-1.5 list-disc list-inside leading-relaxed">
+            <li>Entra gratis con tu cuenta de Google a <strong>console.firebase.google.com</strong> y crea un proyecto.</li>
+            <li>Activa <strong>Authentication</strong> (habilita <em>Anónimo</em> y <em>Google</em>) y <strong>Firestore Database</strong> (en modo de prueba).</li>
+            <li>Ve a <em>Configuración del proyecto</em> &rarr; <strong>Tus apps (&lt;/&gt; Web)</strong> y copia el bloque <code>firebaseConfig</code>.</li>
+            <li>Pégalo aquí abajo y pulsa <strong>Conectar Nube Gratis</strong> (se guarda en tu navegador sin tocar código).</li>
+          </ul>
+        </div>
+
+        <!-- Paste Config Textarea -->
+        <form onsubmit="saveCustomFirebaseConfig(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-ink mb-1">Pega aquí tu objeto <code>firebaseConfig</code>:</label>
+            <textarea id="firebaseConfigPasteInput" rows="5" required
+              placeholder='Ejemplo:&#10;{&#10;  apiKey: "AIzaSy...",&#10;  authDomain: "mi-proyecto.firebaseapp.com",&#10;  projectId: "mi-proyecto"&#10;}'
+              class="w-full p-3 rounded-xl bg-input border border-editorial font-mono text-[11px] text-ink focus:outline-none resize-none"></textarea>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button type="submit" class="flex-1 py-2.5 px-4 rounded-xl bg-teal-accent text-white text-xs font-semibold hover:opacity-95 transition">
+              Conectar Nube Gratis
+            </button>
+            <button type="button" id="btnResetCloudConfig" onclick="resetCustomFirebaseConfig()" class="hidden py-2.5 px-3 rounded-xl bg-input border border-editorial hover:text-rose-500 text-xs font-medium text-ink-muted transition">
+              Desconectar
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ========================================================================
+       CORE SCRIPT: INDEXEDDB LOCAL-FIRST + DEBOUNCED FIREBASE SYNC + AI + MAP
+       ======================================================================== -->
+  <script type="module">
+    let fbSdk = null;
+    async function loadFirebaseSdk() {
+      if (fbSdk) return fbSdk;
+      const [appMod, authMod, fsMod] = await Promise.all([
+        import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+        import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
+        import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
+      ]);
+      fbSdk = { ...appMod, ...authMod, ...fsMod };
+      return fbSdk;
+    }
+    let signInAnonymously, signInWithCustomToken, GoogleAuthProvider, signInWithPopup, onAuthStateChanged;
+    let doc, setDoc, deleteDoc, onSnapshot, collection;
+
+    // ------------------------------------------------------------------------
+    // 1. FIREBASE & INDEXEDDB CONFIGURATION
+    // ------------------------------------------------------------------------
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'logos-trama-v2';
+    const STORAGE_CLOUD_KEY = 'logos_trama_custom_firebase_cfg';
+
+    function resolveFirebaseConfig() {
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        try { return JSON.parse(__firebase_config); } catch (e) {}
+      }
+      const saved = localStorage.getItem(STORAGE_CLOUD_KEY);
+      if (saved) {
+        try { return JSON.parse(saved); } catch (e) {}
+      }
+      return null;
+    }
+
+    let firebaseConfig = resolveFirebaseConfig();
+    const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+    let fbApp = null;
+    let fbAuth = null;
+    let fbDb = null;
+    let firebaseReady = false;
+
+    async function initFirebaseFromConfig(cfg) {
+      if (!cfg || !cfg.apiKey || !cfg.projectId) return false;
+      try {
+        const sdk = await loadFirebaseSdk();
+        ({ signInAnonymously, signInWithCustomToken, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, doc, setDoc, deleteDoc, onSnapshot, collection } = sdk);
+        fbApp = sdk.initializeApp(cfg, 'logos_trama_app_' + Date.now());
+        fbAuth = sdk.getAuth(fbApp);
+        fbDb = sdk.getFirestore(fbApp);
+        firebaseReady = true;
+        return true;
+      } catch (e) {
+        console.warn("Firebase en modo local:", e);
+        return false;
+      }
+    }
+
+    // ------------------------------------------------------------------------
+    // 1B. PROGRESSIVE WEB APP (PWA) ENGINE: CANVAS ICONS, MANIFEST & SW
+    // ------------------------------------------------------------------------
+    let deferredInstallPrompt = null;
+
+    function generateBrandAppIconDataUrl(size) {
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+
+      // Deep Ink Background with rounded corners
+      const radius = size * 0.22;
+      ctx.fillStyle = '#090D16';
+      ctx.beginPath();
+      ctx.moveTo(radius, 0);
+      ctx.lineTo(size - radius, 0);
+      ctx.quadraticCurveTo(size, 0, size, radius);
+      ctx.lineTo(size, size - radius);
+      ctx.quadraticCurveTo(size, size, size - radius, size);
+      ctx.lineTo(radius, size);
+      ctx.quadraticCurveTo(0, size, 0, size - radius);
+      ctx.lineTo(0, radius);
+      ctx.quadraticCurveTo(0, 0, radius, 0);
+      ctx.closePath();
+      ctx.fill();
+
+      // Subtle Archival Gold Border Ring
+      ctx.strokeStyle = '#3B82F6';
+      ctx.lineWidth = Math.max(2, size * 0.035);
+      ctx.beginPath();
+      ctx.arc(size / 2, size / 2, size * 0.36, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Compass Cardinal Points (Teal & Gold)
+      ctx.strokeStyle = '#38BDF8';
+      ctx.lineWidth = Math.max(2, size * 0.025);
+      ctx.beginPath();
+      ctx.moveTo(size / 2, size * 0.14);
+      ctx.lineTo(size / 2, size * 0.86);
+      ctx.moveTo(size * 0.14, size / 2);
+      ctx.lineTo(size * 0.86, size / 2);
+      ctx.stroke();
+
+      // Stylized Literary Quill Emblem in Warm Gold
+      ctx.fillStyle = '#60A5FA';
+      ctx.beginPath();
+      ctx.moveTo(size * 0.68, size * 0.26);
+      ctx.quadraticCurveTo(size * 0.36, size * 0.34, size * 0.32, size * 0.72);
+      ctx.quadraticCurveTo(size * 0.56, size * 0.62, size * 0.68, size * 0.26);
+      ctx.fill();
+
+      // Quill Spine
+      ctx.strokeStyle = '#F1F5F9';
+      ctx.lineWidth = Math.max(2, size * 0.022);
+      ctx.beginPath();
+      ctx.moveTo(size * 0.30, size * 0.75);
+      ctx.lineTo(size * 0.64, size * 0.31);
+      ctx.stroke();
+
+      return canvas.toDataURL('image/png');
+    }
+
+    function setupPwaManifestAndServiceWorker() {
+      try {
+        const icon192 = generateBrandAppIconDataUrl(192);
+        const icon512 = generateBrandAppIconDataUrl(512);
+
+        const faviconEl = document.getElementById('dynamicFavicon');
+        const appleIconEl = document.getElementById('dynamicAppleIcon');
+        const manifestEl = document.getElementById('dynamicManifest');
+
+        if (faviconEl) faviconEl.href = icon192;
+        if (appleIconEl) appleIconEl.href = icon192;
+
+        const manifestObj = {
+          name: 'Logos & Trama — Estudio Colaborativo',
+          short_name: 'Logos&Trama',
+          description: 'Estudio colaborativo para ensayos filosóficos, reflexiones psicológicas y narrativa.',
+          start_url: window.location.href,
+          display: 'standalone',
+          background_color: '#090D16',
+          theme_color: '#090D16',
+          orientation: 'any',
+          icons: [
+            { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+            { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+          ]
+        };
+
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+        if (manifestEl) manifestEl.href = URL.createObjectURL(manifestBlob);
+
+        // Register inline Service Worker for offline shell caching
+        if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+          const swCode = `
+            const CACHE_NAME = 'logos-trama-shell-v1';
+            self.addEventListener('install', (e) => {
+              self.skipWaiting();
+            });
+            self.addEventListener('activate', (e) => {
+              e.waitUntil(self.clients.claim());
+            });
+            self.addEventListener('fetch', (e) => {
+              if (e.request.method !== 'GET') return;
+              e.respondWith(
+                fetch(e.request).then((res) => {
+                  const copy = res.clone();
+                  caches.open(CACHE_NAME).then((cache) => cache.put(e.request, copy)).catch(() => {});
+                  return res;
+                }).catch(() => caches.match(e.request))
+              );
+            });
+          `;
+          const swBlob = new Blob([swCode], { type: 'application/javascript' });
+          navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+        }
+      } catch (e) {
+        console.warn('PWA setup notice:', e);
+      }
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+    });
+
+    window.handleInstallAppClick = async function() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          showToast('¡Instalando Logos & Trama en tu dispositivo!', 'success');
+        }
+        deferredInstallPrompt = null;
+      } else {
+        document.getElementById('installAppModal').classList.remove('hidden');
+        lucide.createIcons();
+      }
+    };
+
+    // ------------------------------------------------------------------------
+    // 1C. NO-CODE FREE CLOUD CONFIGURATION MODAL HANDLERS
+    // ------------------------------------------------------------------------
+    function parsePastedFirebaseSnippet(rawText) {
+      // Extract {...} block even if user pasted "const firebaseConfig = { ... };"
+      const match = rawText.match(/\{[\s\S]*\}/);
+      if (!match) throw new Error('No se encontró un bloque { ... } válido.');
+      let objStr = match[0];
+
+      // Convert unquoted JS object keys (apiKey: "...") to valid JSON ("apiKey": "...")
+      objStr = objStr
+        .replace(/\/\/.*$/gm, '')
+        .replace(/\/\*[\s\S]*?\*\//g, '')
+        .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+        .replace(/'/g, '"')
+        .replace(/,\s*}/g, '}');
+
+      const parsed = JSON.parse(objStr);
+      if (!parsed.apiKey || !parsed.projectId) {
+        throw new Error('Faltan campos obligatorios (apiKey o projectId).');
+      }
+      return parsed;
+    }
+
+    window.openFreeCloudModal = function() {
+      const saved = localStorage.getItem(STORAGE_CLOUD_KEY);
+      const badge = document.getElementById('freeCloudStatusBadge');
+      const resetBtn = document.getElementById('btnResetCloudConfig');
+      const textarea = document.getElementById('firebaseConfigPasteInput');
+
+      if (saved || firebaseReady) {
+        badge.textContent = 'Nube Conectada';
+        badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded-full bg-teal-soft text-teal-accent';
+        if (saved) {
+          textarea.value = saved;
+          resetBtn.classList.remove('hidden');
+        }
+      } else {
+        badge.textContent = 'Sin configurar';
+        badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-soft text-amber-accent';
+        resetBtn.classList.add('hidden');
+      }
+
+      document.getElementById('freeCloudModal').classList.remove('hidden');
+      lucide.createIcons();
+    };
+
+    window.saveCustomFirebaseConfig = async function(e) {
+      e.preventDefault();
+      const raw = document.getElementById('firebaseConfigPasteInput').value.trim();
+      try {
+        const parsedCfg = parsePastedFirebaseSnippet(raw);
+        localStorage.setItem(STORAGE_CLOUD_KEY, JSON.stringify(parsedCfg, null, 2));
+        const ok = await initFirebaseFromConfig(parsedCfg);
+        if (!ok) throw new Error('No se pudo inicializar Firebase con esas credenciales.');
+
+        if (fbAuth && !fbAuth.currentUser) {
+          await signInAnonymously(fbAuth);
+        }
+        state.cloudConnected = true;
+        updateUserIdentityUI();
+        subscribeToFirestoreWritings();
+        triggerSmartSave();
+        closeModal('freeCloudModal');
+        showToast('¡Nube gratuita conectada! Ya puedes colaborar en tiempo real.', 'success');
+      } catch (err) {
+        showToast(err.message || 'Verifica el bloque firebaseConfig pegado.', 'amber');
+      }
+    };
+
+    window.resetCustomFirebaseConfig = function() {
+      localStorage.removeItem(STORAGE_CLOUD_KEY);
+      state.cloudConnected = false;
+      firebaseReady = false;
+      updateUserIdentityUI();
+      updateSyncTrafficLight('local');
+      closeModal('freeCloudModal');
+      showToast('Configuración de nube desconectada. Volviendo a modo local.', 'info');
+    };
+
+    // IndexedDB Local-First Store ("LogosTramaDB")
+    const IDB_NAME = 'LogosTramaDB';
+    const IDB_VERSION = 1;
+    const IDB_STORE = 'writings';
+
+    function openLocalDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(IDB_NAME, IDB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveDocToIndexedDB(docObj) {
+      try {
+        const db = await openLocalDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).put(docObj);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (e) {
+        console.warn("IndexedDB write warning:", e);
+      }
+    }
+
+    async function loadAllDocsFromIndexedDB() {
+      try {
+        const db = await openLocalDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const req = tx.objectStore(IDB_STORE).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => reject(req.error);
+        });
+      } catch (e) {
+        return [];
+      }
+    }
+
+    async function deleteDocFromIndexedDB(docId) {
+      try {
+        const db = await openLocalDB();
+        return new Promise((resolve) => {
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).delete(docId);
+          tx.oncomplete = () => resolve();
+        });
+      } catch (e) {}
+    }
+
+    // ------------------------------------------------------------------------
+    // 2. APPLICATION STATE
+    // ------------------------------------------------------------------------
+    const state = {
+      userEmail: localStorage.getItem('logos_trama_user_email') || 'autor.local@estudio.org',
+      userName: localStorage.getItem('logos_trama_user_name') || 'Autor Principal',
+      cloudConnected: false,
+      documents: [],
+      activeDocId: null,
+      activeChapterId: null,
+      chapterRenderMode: 'single', // 'single' | 'all'
+      activeTagFilter: null,
+      workspaceMode: 'editor',     // 'editor' | 'map'
+      rightTab: 'rumbo',
+      selectedNoteColor: 'amber',
+      pendingLinkedQuote: '',
+      mentorSelectedPassage: '',
+      lastHighlightedText: '',
+      theme: localStorage.getItem('logos_trama_theme_mode') || 'dark',
+      zenMode: false,
+      batchTimer: null,
+      lastLocalEditTs: 0,
+      draggedChapterIndex: null,
+      connectNodesMode: false,
+      connectSourceNodeId: null,
+      tourStep: 0,
+      unsubscribeFirestore: null
+    };
+
+    // ------------------------------------------------------------------------
+    // 3. UTILITIES
+    // ------------------------------------------------------------------------
+    function uid(prefix = 'id') {
+      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function stripHtml(html) {
+      const tmp = document.createElement('div');
+      tmp.innerHTML = html || '';
+      return (tmp.textContent || tmp.innerText || '').trim();
+    }
+
+    function getInitials(str) {
+      if (!str) return 'AU';
+      const base = str.split('@')[0].trim();
+      const parts = base.split(/[\s._-]+/).filter(Boolean);
+      return parts.length >= 2 ? (parts[0][0] + parts[1][0]).toUpperCase() : base.slice(0, 2).toUpperCase();
+    }
+
+    function formatTimeAgo(iso) {
+      if (!iso) return 'Ahora';
+      const sec = Math.floor((Date.now() - new Date(iso).getTime()) / 1000);
+      if (sec < 60) return 'Hace un momento';
+      if (sec < 3600) return `Hace ${Math.floor(sec / 60)} min`;
+      if (sec < 86400) return `Hace ${Math.floor(sec / 3600)} h`;
+      return new Date(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const colors = {
+        success: 'bg-blue-600 text-white',
+        amber: 'bg-blue-700 text-white',
+        info: 'bg-slate-900 text-slate-100 border border-slate-700'
+      };
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs font-medium transition-all transform translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      requestAnimationFrame(() => el.classList.remove('translate-y-2', 'opacity-0'));
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => el.remove(), 250);
+      }, 3000);
+    }
+
+    function autoResizeTextarea(el) {
+      if (!el) return;
+      el.style.height = 'auto';
+      el.style.height = el.scrollHeight + 'px';
+    }
+
+    function getActiveDoc() {
+      return state.documents.find(d => d.id === state.activeDocId) || null;
+    }
+
+    function getActiveChapter() {
+      const docObj = getActiveDoc();
+      if (!docObj || !Array.isArray(docObj.chapters) || docObj.chapters.length === 0) return null;
+      return docObj.chapters.find(c => c.id === state.activeChapterId) || docObj.chapters[0];
+    }
+
+    // ------------------------------------------------------------------------
+    // 4. PRELOADED RICH EXAMPLE DOCUMENT
+    // ------------------------------------------------------------------------
+    function createPreloadedExampleDocument(ownerEmail, ownerName) {
+      const now = new Date().toISOString();
+      const ch1Id = uid('ch');
+      const ch2Id = uid('ch');
+      const ch3Id = uid('ch');
+      const n1Id = uid('node');
+      const n2Id = uid('node');
+      const n3Id = uid('node');
+
+      return {
+        id: 'ejemplo_arquitectura_silencio',
+        title: 'Sobre la Arquitectura del Silencio y la Identidad',
+        subtitle: 'Ensayo filosófico-psicológico sobre cómo la pausa interior transforma la fragmentación emocional en narrativa con sentido.',
+        category: 'Filosofía',
+        ownerEmail,
+        ownerName,
+        collaboratorEmails: ['clara.zambrano@filosofia.org'],
+        updatedAt: now,
+        updatedBy: ownerEmail,
+        chapters: [
+          {
+            id: ch1Id,
+            title: 'I. Premisa: El Ruido como Defensa Psíquica',
+            tags: ['existencialismo', 'sesgo-cognitivo'],
+            content: `<p>Vivimos rodeados de una continuidad ininterrumpida de estímulos que raramente nos permite escuchar el eco de nuestras propias preguntas. Desde la <strong>psicología profunda</strong>, la hiperactividad mental no siempre responde a la curiosidad, sino a un mecanismo sutil de evitación frente al vacío existencial.</p><p>Cuando el sujeto teme encontrarse con su propia sombra, multiplica las distracciones externas para postergar el silencio.</p>`,
+            dialogues: [
+              {
+                id: uid('dlg'),
+                thesisAuthor: ownerEmail,
+                thesisText: 'El ruido contemporáneo funciona como una anestesia voluntaria: preferimos la saturación informativa antes que afrontar la angustia de elegir quiénes somos.',
+                antithesisAuthor: 'clara.zambrano@filosofia.org',
+                antithesisText: 'Sin embargo, no todo bullicio es huida; en ocasiones el intercambio simbólico con los otros es el espejo indispensable para que la conciencia se reconozca.'
+              }
+            ]
+          },
+          {
+            id: ch2Id,
+            title: 'II. Antítesis: El Espacio entre Estímulo y Respuesta',
+            tags: ['sombra', 'libertad-interior'],
+            content: `<p>Detenerse a observar una emoción antes de nombrarla abre una grieta luminosa en el automatismo cotidiano. En ese umbral silencioso dejamos de ser meros espectadores de nuestros impulsos para convertirnos en autores de nuestra respuesta.</p><blockquote>«Entre el estímulo y la respuesta hay un espacio. En ese espacio está nuestro poder para elegir nuestra respuesta.» — Viktor Frankl</blockquote>`,
+            dialogues: []
+          },
+          {
+            id: ch3Id,
+            title: 'III. Síntesis: La Palabra Compartida',
+            tags: ['existencialismo', 'narrativa-del-yo'],
+            content: `<p>El silencio fértil no culmina en el aislamiento, sino en una palabra más honesta. Escribir y dialogar con otros pensadores permite tejer una identidad coherente donde las contradicciones internas encuentran sentido.</p>`,
+            dialogues: []
+          }
+        ],
+        rumbo: {
+          tesis: 'El silencio interior no es ausencia de pensamiento, sino el espacio necesario para transformar la reactividad psicológica en lucidez filosófica.',
+          tono: 'Contemplativo',
+          hitos: [
+            { id: uid('h'), titulo: 'Definir el ruido como mecanismo de defensa', descripcion: 'Vincular saturación cognitiva y evitación.', estado: 'completado' },
+            { id: uid('h'), titulo: 'Desarrollar la antítesis relacional', descripcion: 'Integrar el diálogo socrático sobre el papel del otro.', estado: 'en_curso' },
+            { id: uid('h'), titulo: 'Cerrar con la síntesis narrativa', descripcion: 'Conectar introspección y escritura compartida.', estado: 'pendiente' }
+          ]
+        },
+        notas: [
+          {
+            id: uid('nota'),
+            autor: 'clara.zambrano@filosofia.org',
+            quote: 'Cuando el sujeto teme encontrarse con su propia sombra, multiplica las distracciones externas',
+            texto: 'Podríamos vincular este pasaje con la noción junguiana de proyección y con la atención plena.',
+            color: 'amber',
+            fecha: now
+          },
+          {
+            id: uid('nota'),
+            autor: ownerEmail,
+            quote: '',
+            texto: 'Revisar la transición entre el capítulo II y el III para mantener el ritmo contemplativo.',
+            color: 'teal',
+            fecha: now
+          }
+        ],
+        influencias: [
+          {
+            id: uid('inf'),
+            autor: 'Viktor Frankl — El hombre en busca de sentido',
+            cita: 'Entre el estímulo y la respuesta hay un espacio. En ese espacio está nuestro poder para elegir nuestra respuesta.',
+            conexion: 'Eje central del Capítulo II sobre libertad interior.'
+          },
+          {
+            id: uid('inf'),
+            autor: 'Søren Kierkegaard — La enfermedad mortal',
+            cita: 'Si yo fuera médico y me preguntaran qué aconsejo, respondería: ¡Crea silencio!',
+            conexion: 'Inspiración filosófica de la premisa inicial.'
+          }
+        ],
+        conceptMap: {
+          nodes: [
+            { id: n1Id, title: 'Saturación y Ruido', type: 'Conflicto Interno', x: 90, y: 110, notes: 'Evitación del encuentro con uno mismo.' },
+            { id: n2Id, title: 'Umbral del Silencio', type: 'Idea/Tesis', x: 430, y: 90, notes: 'Pausa consciente entre impulso y acción.' },
+            { id: n3Id, title: 'Identidad Narrativa', type: 'Corriente Filosófica', x: 430, y: 310, notes: 'Integración del sentido a través del diálogo.' }
+          ],
+          edges: [
+            { id: uid('edge'), from: n1Id, to: n2Id, label: 'evoluciona a' },
+            { id: uid('edge'), from: n2Id, to: n3Id, label: 'causa' }
+          ]
+        },
+        snapshots: [
+          {
+            id: uid('snap'),
+            name: 'Borrador Inicial (v1.0)',
+            author: ownerEmail,
+            date: now,
+            plainTextSnapshot: 'Vivimos rodeados de una continuidad ininterrumpida de estímulos que raramente nos permite escuchar nuestras preguntas. El silencio abre un espacio de libertad interior.',
+            chapters: JSON.parse(JSON.stringify([
+              {
+                id: ch1Id,
+                title: 'I. Premisa: El Ruido como Defensa Psíquica',
+                tags: ['existencialismo'],
+                content: '<p>Vivimos rodeados de una continuidad ininterrumpida de estímulos que raramente nos permite escuchar nuestras preguntas.</p>',
+                dialogues: []
+              }
+            ]))
+          }
+        ]
+      };
+    }
+
+    // ------------------------------------------------------------------------
+    // 5. SAVE STATUS TRAFFIC LIGHT & 1.5s DEBOUNCED BATCH SYNC ENGINE
+    // ------------------------------------------------------------------------
+    function updateSyncTrafficLight(mode) {
+      const pill = document.getElementById('syncTrafficLight');
+      const dot = document.getElementById('syncTrafficDot');
+      const label = document.getElementById('syncTrafficLabel');
+
+      if (mode === 'syncing') {
+        pill.className = 'inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-amber-soft text-amber-accent border border-editorial transition-all';
+        dot.className = 'w-2 h-2 rounded-full bg-blue-500 animate-pulse';
+        label.textContent = 'Sincronizando...';
+      } else if (mode === 'cloud_saved' && state.cloudConnected && navigator.onLine) {
+        pill.className = 'inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-editorial transition-all';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        label.textContent = 'Guardado en la nube';
+      } else {
+        pill.className = 'inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-teal-soft text-teal-accent border border-editorial transition-all';
+        dot.className = 'w-2 h-2 rounded-full bg-sky-400';
+        label.textContent = navigator.onLine ? 'Guardado local (Modo local)' : 'Guardado local (Sin red)';
+      }
+    }
+
+    // Immediate IndexedDB write (<5ms) + 1.5s Debounced Batch Sync to Firestore
+    function triggerSmartSave() {
+      const docObj = getActiveDoc();
+      if (!docObj) return;
+
+      state.lastLocalEditTs = Date.now();
+      docObj.updatedAt = new Date().toISOString();
+      docObj.updatedBy = state.userEmail;
+
+      // 1. Instant local-first persistence in IndexedDB
+      saveDocToIndexedDB(docObj);
+      updateSyncTrafficLight('syncing');
+
+      // 2. 1.5-second debounced cloud batch sync
+      clearTimeout(state.batchTimer);
+      state.batchTimer = setTimeout(async () => {
+        if (firebaseReady && fbDb && fbAuth?.currentUser && navigator.onLine) {
+          try {
+            const ref = doc(fbDb, 'artifacts', appId, 'public', 'data', 'writings_v2', docObj.id);
+            await setDoc(ref, docObj, { merge: true });
+            updateSyncTrafficLight('cloud_saved');
+          } catch (err) {
+            console.warn("Error en sincronización en lote:", err);
+            updateSyncTrafficLight('local');
+          }
+        } else {
+          updateSyncTrafficLight('local');
+        }
+      }, 1500);
+    }
+
+    // ------------------------------------------------------------------------
+    // 6. INITIALIZATION, LOCAL-FIRST BOOT & OPTIONAL CLOUD SYNC
+    // ------------------------------------------------------------------------
+    async function bootApplication() {
+      if (firebaseConfig) { await initFirebaseFromConfig(firebaseConfig); }
+      // Load local documents from IndexedDB immediately (zero latency, no login wall)
+      let localDocs = await loadAllDocsFromIndexedDB();
+      if (localDocs.length === 0) {
+        const sample = createPreloadedExampleDocument(state.userEmail, state.userName);
+        localDocs = [sample];
+        await saveDocToIndexedDB(sample);
+      }
+
+      state.documents = localDocs.sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0));
+      renderDocumentSelector();
+      const hashMatch = window.location.hash.match(/doc=([^&]+)/);
+      const targetId = hashMatch && state.documents.some(d => d.id === hashMatch[1]) ? hashMatch[1] : state.documents[0].id;
+      selectDocument(targetId);
+      updateSyncTrafficLight('local');
+
+      // Listen for online/offline browser transitions
+      window.addEventListener('online', () => {
+        triggerSmartSave();
+        showToast('Conexión restaurada. Sincronizando cambios locales...', 'success');
+      });
+      window.addEventListener('offline', () => {
+        updateSyncTrafficLight('local');
+        showToast('Sin conexión: tus cambios siguen guardándose localmente.', 'amber');
+      });
+
+      // Automatically connect Firebase Auth if environment provides custom token or existing session
+      if (firebaseReady && fbAuth) {
+        onAuthStateChanged(fbAuth, (user) => {
+          if (user) {
+            state.cloudConnected = true;
+            if (user.email) {
+              state.userEmail = user.email.toLowerCase();
+              state.userName = user.displayName || user.email.split('@')[0];
+            }
+            updateUserIdentityUI();
+            subscribeToFirestoreWritings();
+          }
+        });
+
+        if (initialAuthToken && !fbAuth.currentUser) {
+          try {
+            await signInWithCustomToken(fbAuth, initialAuthToken);
+          } catch (e) {}
+        }
+      }
+    }
+
+    function subscribeToFirestoreWritings() {
+      if (!firebaseReady || !fbDb || !fbAuth?.currentUser) return;
+      if (state.unsubscribeFirestore) state.unsubscribeFirestore();
+
+      const colRef = collection(fbDb, 'artifacts', appId, 'public', 'data', 'writings_v2');
+      state.unsubscribeFirestore = onSnapshot(colRef, async (snapshot) => {
+        const email = state.userEmail.toLowerCase();
+        snapshot.forEach((snap) => {
+          const remoteDoc = { id: snap.id, ...snap.data() };
+          const hasAccess = (remoteDoc.ownerEmail || '').toLowerCase() === email ||
+            (Array.isArray(remoteDoc.collaboratorEmails) && remoteDoc.collaboratorEmails.some(c => c.toLowerCase() === email));
+
+          if (hasAccess) {
+            const localIdx = state.documents.findIndex(d => d.id === remoteDoc.id);
+            if (localIdx === -1) {
+              state.documents.push(remoteDoc);
+              saveDocToIndexedDB(remoteDoc);
+            } else {
+              const localDoc = state.documents[localIdx];
+              const isRecentlyTyped = (Date.now() - state.lastLocalEditTs) < 2000;
+              if (!isRecentlyTyped && new Date(remoteDoc.updatedAt || 0) > new Date(localDoc.updatedAt || 0)) {
+                state.documents[localIdx] = remoteDoc;
+                saveDocToIndexedDB(remoteDoc);
+                if (remoteDoc.id === state.activeDocId) {
+                  renderAllWorkspacePanels();
+                }
+              }
+            }
+          }
+        });
+
+        renderDocumentSelector();
+        updateSyncTrafficLight('cloud_saved');
+      }, (err) => {
+        console.warn("Firestore snapshot notice:", err);
+      });
+    }
+
+    // ------------------------------------------------------------------------
+    // 7. DOCUMENT SELECTION, CREATION & TEMPLATES
+    // ------------------------------------------------------------------------
+    function renderDocumentSelector() {
+      const select = document.getElementById('activeDocumentSelect');
+      select.innerHTML = state.documents.map(d =>
+        `<option value="${d.id}" ${d.id === state.activeDocId ? 'selected' : ''}>${escapeHtml(d.title || 'Sin título')}</option>`
+      ).join('');
+    }
+
+    window.selectDocument = function(docId) {
+      state.activeDocId = docId;
+      state.activeTagFilter = null;
+      const docObj = getActiveDoc();
+      if (!docObj) return;
+
+      if (!Array.isArray(docObj.chapters) || docObj.chapters.length === 0) {
+        docObj.chapters = [{ id: uid('ch'), title: 'Capítulo I', tags: [], content: '<p></p>', dialogues: [] }];
+      }
+      state.activeChapterId = docObj.chapters[0].id;
+
+      renderDocumentSelector();
+      renderAllWorkspacePanels();
+    };
+
+    function renderAllWorkspacePanels() {
+      const docObj = getActiveDoc();
+      if (!docObj) return;
+
+      const titleEl = document.getElementById('docTitleInput');
+      const subEl = document.getElementById('docSubtitleInput');
+      titleEl.value = docObj.title || '';
+      subEl.value = docObj.subtitle || '';
+      autoResizeTextarea(titleEl);
+      autoResizeTextarea(subEl);
+      document.getElementById('docCategorySelect').value = docObj.category || 'Filosofía';
+
+      renderDraggableOutline();
+      renderChaptersWorkspace();
+      renderPresenceBar();
+      renderRumboPanel();
+      renderMarginalNotes();
+      renderInfluencesList();
+      renderSnapshotsList();
+      updateRhythmAndDepthMetrics();
+      if (state.workspaceMode === 'map') renderConceptMap();
+      lucide.createIcons();
+    }
+
+    window.openTemplateModal = function() {
+      document.getElementById('templateModal').classList.remove('hidden');
+      lucide.createIcons();
+    };
+
+    window.createNewDocument = async function(tplKey) {
+      closeModal('templateModal');
+      const now = new Date().toISOString();
+
+      const presets = {
+        filosofia: {
+          title: 'Nuevo Ensayo Filosófico',
+          subtitle: 'Indagación dialéctica sobre los fundamentos de la idea.',
+          category: 'Filosofía',
+          chapters: [
+            { id: uid('ch'), title: 'I. Tesis', tags: ['tesis'], content: '<p>Expón aquí tu proposición inicial con claridad conceptual...</p>', dialogues: [] },
+            { id: uid('ch'), title: 'II. Antítesis', tags: ['antítesis'], content: '<p>Examina las objeciones más sólidas contra tu planteamiento...</p>', dialogues: [] },
+            { id: uid('ch'), title: 'III. Síntesis', tags: ['síntesis'], content: '<p>Integra la tensión anterior en una comprensión superior...</p>', dialogues: [] }
+          ],
+          rumbo: {
+            tesis: 'Formular la proposición filosófica central.',
+            tono: 'Analítico',
+            hitos: [
+              { id: uid('h'), titulo: 'Tesis', descripcion: 'Definición conceptual', estado: 'en_curso' },
+              { id: uid('h'), titulo: 'Antítesis', descripcion: 'Crítica y objeciones', estado: 'pendiente' },
+              { id: uid('h'), titulo: 'Síntesis', descripcion: 'Resolución argumental', estado: 'pendiente' }
+            ]
+          }
+        },
+        psicologia: {
+          title: 'Nueva Reflexión Psicológica',
+          subtitle: 'Exploración de la experiencia interna y los vínculos.',
+          category: 'Psicología',
+          chapters: [
+            { id: uid('ch'), title: 'I. Observación', tags: ['observación'], content: '<p>Describe la vivencia o patrón emocional sin juzgarlo...</p>', dialogues: [] },
+            { id: uid('ch'), title: 'II. Análisis Interno', tags: ['introspección'], content: '<p>Indaga en las raíces, defensas y necesidades subyacentes...</p>', dialogues: [] },
+            { id: uid('ch'), title: 'III. Insight e Integración', tags: ['insight'], content: '<p>¿Qué comprensión transformadora emerge de esta mirada?</p>', dialogues: [] }
+          ],
+          rumbo: {
+            tesis: 'Comprender el sentido profundo de esta vivencia psicológica.',
+            tono: 'Introspectivo',
+            hitos: [
+              { id: uid('h'), titulo: 'Observación', descripcion: 'Fenomenología de la emoción', estado: 'en_curso' },
+              { id: uid('h'), titulo: 'Análisis Interno', descripcion: 'Dinámicas profundas', estado: 'pendiente' },
+              { id: uid('h'), titulo: 'Insight', descripcion: 'Integración consciente', estado: 'pendiente' }
+            ]
+          }
+        },
+        narrativa: {
+          title: 'Nueva Historia / Relato',
+          subtitle: 'Premisa narrativa y conflicto humano.',
+          category: 'Narrativa',
+          chapters: [
+            { id: uid('ch'), title: 'Acto I. Premisa y Mundo', tags: ['mundo'], content: '<p>Presenta la voz narrativa y el equilibrio inicial del protagonista...</p>', dialogues: [] },
+            { id: uid('ch'), title: 'Acto II. Detonante', tags: ['detonante'], content: '<p>El suceso inesperado que altera el orden cotidiano...</p>', dialogues: [] },
+            { id: uid('ch'), title: 'Acto III. Desarrollo y Tensión', tags: ['tensión'], content: '<p>Obstáculos crecientes y dilemas morales...</p>', dialogues: [] },
+            { id: uid('ch'), title: 'Acto IV. Clímax', tags: ['clímax'], content: '<p>El instante decisivo de confrontación...</p>', dialogues: [] },
+            { id: uid('ch'), title: 'Acto V. Desenlace', tags: ['desenlace'], content: '<p>La nueva realidad tras la transformación...</p>', dialogues: [] }
+          ],
+          rumbo: {
+            tesis: 'Un personaje afronta una verdad que transforma su destino.',
+            tono: 'Poético',
+            hitos: [
+              { id: uid('h'), titulo: 'Premisa y Detonante', descripcion: 'Inicio del conflicto', estado: 'en_curso' },
+              { id: uid('h'), titulo: 'Tensión y Clímax', descripcion: 'Punto de no retorno', estado: 'pendiente' },
+              { id: uid('h'), titulo: 'Desenlace', descripcion: 'Resonancia final', estado: 'pendiente' }
+            ]
+          }
+        },
+        blanco: {
+          title: 'Escrito sin título',
+          subtitle: '',
+          category: 'Filosofía',
+          chapters: [
+            { id: uid('ch'), title: 'Sección I', tags: [], content: '<p></p>', dialogues: [] }
+          ],
+          rumbo: { tesis: '', tono: 'Contemplativo', hitos: [] }
+        }
+      };
+
+      const p = presets[tplKey] || presets.blanco;
+      const newDoc = {
+        id: uid('doc'),
+        title: p.title,
+        subtitle: p.subtitle,
+        category: p.category,
+        ownerEmail: state.userEmail,
+        ownerName: state.userName,
+        collaboratorEmails: [],
+        updatedAt: now,
+        updatedBy: state.userEmail,
+        chapters: p.chapters,
+        rumbo: p.rumbo,
+        notas: [],
+        influencias: [],
+        conceptMap: { nodes: [], edges: [] },
+        snapshots: []
+      };
+
+      state.documents.unshift(newDoc);
+      await saveDocToIndexedDB(newDoc);
+      selectDocument(newDoc.id);
+      triggerSmartSave();
+      showToast('Documento creado con su esquema estructurado', 'success');
+    };
+
+    window.confirmDeleteCurrentDocument = function() {
+      const docObj = getActiveDoc();
+      if (!docObj) return;
+      openConfirmDialog(
+        'Eliminar documento',
+        `¿Deseas eliminar "${docObj.title || 'este escrito'}"?`,
+        async () => {
+          const deletedId = docObj.id;
+          state.documents = state.documents.filter(d => d.id !== deletedId);
+          await deleteDocFromIndexedDB(deletedId);
+          if (firebaseReady && fbDb && fbAuth?.currentUser) {
+            try { await deleteDoc(doc(fbDb, 'artifacts', appId, 'public', 'data', 'writings_v2', deletedId)); } catch (e) {}
+          }
+          if (state.documents.length === 0) {
+            const sample = createPreloadedExampleDocument(state.userEmail, state.userName);
+            state.documents = [sample];
+            await saveDocToIndexedDB(sample);
+          }
+          selectDocument(state.documents[0].id);
+          showToast('Documento eliminado', 'info');
+        }
+      );
+    };
+
+    // ------------------------------------------------------------------------
+    // 8. DRAGGABLE LIVE OUTLINE & CHAPTER MANAGEMENT ("Esquema vivo arrastrable")
+    // ------------------------------------------------------------------------
+    window.setChapterRenderMode = function(mode) {
+      state.chapterRenderMode = mode;
+      const btnSingle = document.getElementById('btnFocusSingleChapter');
+      const btnAll = document.getElementById('btnFocusAllChapters');
+      const badge = document.getElementById('chapterModeBadge');
+
+      if (mode === 'single') {
+        btnSingle.className = 'py-1 px-2 rounded-lg bg-elevated text-ink shadow-sm transition';
+        btnAll.className = 'py-1 px-2 rounded-lg text-ink-muted hover:text-ink transition';
+        badge.textContent = 'Enfoque: Capítulo activo';
+      } else {
+        btnAll.className = 'py-1 px-2 rounded-lg bg-elevated text-ink shadow-sm transition';
+        btnSingle.className = 'py-1 px-2 rounded-lg text-ink-muted hover:text-ink transition';
+        badge.textContent = 'Vista: Manuscrito completo';
+      }
+      renderChaptersWorkspace();
+    };
+
+    window.setActiveTagFilter = function(tag) {
+      state.activeTagFilter = (state.activeTagFilter === tag) ? null : tag;
+      renderDraggableOutline();
+      renderChaptersWorkspace();
+    };
+
+    function renderDraggableOutline() {
+      const docObj = getActiveDoc();
+      if (!docObj) return;
+      const chapters = docObj.chapters || [];
+
+      // Collect all unique #tags across chapters
+      const allTags = new Set();
+      chapters.forEach(ch => (ch.tags || []).forEach(t => allTags.add(t)));
+
+      const tagsContainer = document.getElementById('sidebarTagsContainer');
+      const clearBtn = document.getElementById('clearTagFilterBtn');
+      clearBtn.classList.toggle('hidden', !state.activeTagFilter);
+
+      if (allTags.size === 0) {
+        tagsContainer.innerHTML = `<span class="text-[10px] text-ink-muted italic">Sin #tags aún</span>`;
+      } else {
+        tagsContainer.innerHTML = [...allTags].map(tag => {
+          const active = state.activeTagFilter === tag;
+          return `
+            <button type="button" onclick="setActiveTagFilter('${escapeHtml(tag)}')"
+              class="px-2 py-0.5 rounded-md font-mono text-[10px] transition ${active ? 'bg-amber-accent text-white font-semibold' : 'bg-canvas border border-editorial text-ink-secondary hover-editorial'}">
+              #${escapeHtml(tag)}
+            </button>
+          `;
+        }).join('');
+      }
+
+      // Render Draggable Chapter Cards
+      const listEl = document.getElementById('draggableOutlineList');
+      listEl.innerHTML = chapters.map((ch, idx) => {
+        const isActive = ch.id === state.activeChapterId;
+        const matchesFilter = !state.activeTagFilter || (ch.tags || []).includes(state.activeTagFilter);
+        const plain = stripHtml(ch.content);
+        const words = plain ? plain.split(/\s+/).filter(Boolean).length : 0;
+
+        return `
+          <div draggable="true"
+            ondragstart="onChapterDragStart(event, ${idx})"
+            ondragover="onChapterDragOver(event)"
+            ondragleave="onChapterDragLeave(event)"
+            ondrop="onChapterDrop(event, ${idx})"
+            onclick="focusChapter('${ch.id}')"
+            class="outline-card group p-2.5 rounded-xl border cursor-pointer transition-all ${!matchesFilter ? 'opacity-35' : ''} ${isActive ? 'bg-elevated border-blue-500/70 shadow-editorial' : 'bg-canvas/60 border-editorial hover-editorial'}">
+            <div class="flex items-center justify-between gap-1.5 mb-1">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <i data-lucide="grip-vertical" class="w-3.5 h-3.5 text-ink-muted cursor-grab shrink-0"></i>
+                <span class="text-xs font-bold text-ink truncate">${escapeHtml(ch.title || 'Sin título')}</span>
+              </div>
+              <div class="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition shrink-0">
+                <button type="button" onclick="event.stopPropagation(); moveChapterOrder(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="p-0.5 hover:text-amber-accent disabled:opacity-30" title="Subir"><i data-lucide="arrow-up" class="w-3 h-3"></i></button>
+                <button type="button" onclick="event.stopPropagation(); moveChapterOrder(${idx}, 1)" ${idx === chapters.length - 1 ? 'disabled' : ''} class="p-0.5 hover:text-amber-accent disabled:opacity-30" title="Bajar"><i data-lucide="arrow-down" class="w-3 h-3"></i></button>
+                ${chapters.length > 1 ? `<button type="button" onclick="event.stopPropagation(); deleteChapterBlock('${ch.id}')" class="p-0.5 hover:text-rose-500" title="Eliminar"><i data-lucide="trash-2" class="w-3 h-3"></i></button>` : ''}
+              </div>
+            </div>
+            <div class="flex items-center justify-between text-[10px] text-ink-muted pl-5">
+              <span id="outline_words_${ch.id}" class="font-mono">${words} pal.</span>
+              <span class="truncate max-w-[130px] font-mono text-teal-accent">${(ch.tags || []).map(t => '#' + t).join(' ')}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    window.onChapterDragStart = function(e, index) {
+      state.draggedChapterIndex = index;
+      e.currentTarget.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+    };
+
+    window.onChapterDragOver = function(e) {
+      e.preventDefault();
+      e.currentTarget.classList.add('drag-over');
+    };
+
+    window.onChapterDragLeave = function(e) {
+      e.currentTarget.classList.remove('drag-over');
+    };
+
+    window.onChapterDrop = function(e, dropIndex) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('drag-over');
+      const fromIndex = state.draggedChapterIndex;
+      if (fromIndex === null || fromIndex === dropIndex) return;
+
+      const docObj = getActiveDoc();
+      if (!docObj) return;
+      const [moved] = docObj.chapters.splice(fromIndex, 1);
+      docObj.chapters.splice(dropIndex, 0, moved);
+      state.draggedChapterIndex = null;
+
+      renderDraggableOutline();
+      renderChaptersWorkspace();
+      triggerSmartSave();
+      showToast('Orden del esquema actualizado', 'success');
+    };
+
+    window.moveChapterOrder = function(index, dir) {
+      const docObj = getActiveDoc();
+      if (!docObj) return;
+      const target = index + dir;
+      if (target < 0 || target >= docObj.chapters.length) return;
+      [docObj.chapters[index], docObj.chapters[target]] = [docObj.chapters[target], docObj.chapters[index]];
+      renderDraggableOutline();
+      renderChaptersWorkspace();
+      triggerSmartSave();
+    };
+
+    window.focusChapter = function(chapterId) {
+      state.activeChapterId = chapterId;
+      renderDraggableOutline();
+      renderChaptersWorkspace();
+      renderPresenceBar();
+      closeMobileDrawers();
+    };
+
+    window.addNewChapterBlock = function(customTitle = '') {
+      const docObj = getActiveDoc();
+      if (!docObj) return;
+      const num = docObj.chapters.length + 1;
+      const newCh = {
+        id: uid('ch'),
+        title: customTitle || `Capítulo ${num}`,
+        tags: [],
+        content: '<p></p>',
+        dialogues: []
+      };
+      docObj.chapters.push(newCh);
+      state.activeChapterId = newCh.id;
+      renderDraggableOutline();
+      renderChaptersWorkspace();
+      triggerSmartSave();
+      showToast('Nuevo capítulo añadido al esquema', 'success');
+    };
+
+    window.deleteChapterBlock = function(chapterId) {
+      const docObj = getActiveDoc();
+      if (!docObj || docObj.chapters.length <= 1) return;
+      docObj.chapters = docObj.chapters.filter(c => c.id !== chapterId);
+      if (state.activeChapterId === chapterId) {
+        state.activeChapterId = docObj.chapters[0].id;
+      }
+      renderDraggableOutline();
+      renderChaptersWorkspace();
+      updateRhythmAndDepthMetrics();
+      triggerSmartSave();
+    };
+
+    // ------------------------------------------------------------------------
+    // 9. CENTER CHAPTERS & SOCRATIC DIALOGUE BLOCKS RENDERING
+    // ------------------------------------------------------------------------
+    function renderChaptersWorkspace() {
+      const docObj = getActiveDoc();
+      if (!docObj) return;
+      const container = document.getElementById('chaptersEditorList');
+
+      let visibleChapters = docObj.chapters;
+      if (state.activeTagFilter) {
+        visibleChapters = visibleChapters.filter(c => (c.tags || []).includes(state.activeTagFilter));
+      } else if (state.chapterRenderMode === 'single') {
+        const active = getActiveChapter();
+        visibleChapters = active ? [active] : docObj.chapters.slice(0, 1);
+      }
+
+      if (visibleChapters.length === 0) {
+        container.innerHTML = `<div class="p-8 text-center border border-dashed border-editorial rounded-2xl text-xs text-ink-muted">Ningún capítulo coincide con la etiqueta seleccionada.</div>`;
+        return;
+      }
+
+      container.innerHTML = visibleChapters.map(ch => {
+        const dialoguesHtml = (ch.dialogues || []).map(dlg => `
+          <div class="my-6 rounded-2xl border border-editorial bg-elevated shadow-editorial overflow-hidden">
+            <div class="px-4 py-1.5 bg-sidebar/70 border-b border-editorial flex items-center justify-between text-[11px]">
+              <span class="font-bold uppercase tracking-wider text-amber-accent flex items-center gap-1.5">
+                <i data-lucide="messages-square" class="w-3.5 h-3.5"></i>
+                <span>Bloque de Diálogo Socrático</span>
+              </span>
+              <button type="button" onclick="deleteSocraticDialogue('${ch.id}', '${dlg.id}')" class="text-ink-muted hover:text-rose-500 transition" title="Eliminar diálogo">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+
+            <!-- Voice 1: Tesis / Hipótesis (Warm Amber Border) -->
+            <div class="p-4 border-l-4 border-blue-500 bg-amber-soft/40 space-y-1.5">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="font-bold text-amber-accent">Tesis / Hipótesis</span>
+                <span class="font-mono text-[10px] text-ink-muted">${escapeHtml(dlg.thesisAuthor || state.userEmail)}</span>
+              </div>
+              <div contenteditable="true"
+                oninput="updateDialogueField('${ch.id}', '${dlg.id}', 'thesisText', this.innerText)"
+                class="font-serif text-sm text-ink leading-relaxed focus:outline-none">${escapeHtml(dlg.thesisText)}</div>
+            </div>
+
+            <!-- Voice 2: Antítesis / Interpretación Psicológica (Deep Teal Border) -->
+            <div class="p-4 border-l-4 border-sky-500 bg-teal-soft/40 border-t border-editorial space-y-1.5">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="font-bold text-teal-accent">Antítesis / Interpretación Psicológica</span>
+                <span class="font-mono text-[10px] text-ink-muted">${escapeHtml(dlg.antithesisAuthor || 'Coautor / Voz Crítica')}</span>
+              </div>
+              <div contenteditable="true"
+                oninput="updateDialogueField('${ch.id}', '${dlg.id}', 'antithesisText', this.innerText)"
+                class="font-serif text-sm text-ink leading-relaxed focus:outline-none">${escapeHtml(dlg.antithesisText)}</div>
+            </div>
+          </div>
+        `).join('');
+
+        return `
+          <article class="space-y-4 pb-8 border-b border-editorial last:border-b-0" onfocusin="state.activeChapterId='${ch.id}'; renderPresenceBar();">
+            <!-- Chapter Header + Inline Rename + #Tags -->
+            <div class="space-y-2">
+              <input type="text" value="${escapeHtml(ch.title)}"
+                oninput="updateChapterTitle('${ch.id}', this.value)"
+                placeholder="Título del capítulo o sección..."
+                class="w-full bg-transparent font-serif text-xl sm:text-2xl font-bold text-ink focus:outline-none" />
+
+              <!-- Chapter #Tags Bar -->
+              <div class="flex flex-wrap items-center gap-1.5 no-print">
+                ${(ch.tags || []).map((t, tIdx) => `
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono text-[11px] bg-teal-soft text-teal-accent">
+                    #${escapeHtml(t)}
+                    <button type="button" onclick="removeChapterTag('${ch.id}', ${tIdx})" class="hover:text-rose-500"><i data-lucide="x" class="w-2.5 h-2.5"></i></button>
+                  </span>
+                `).join('')}
+                <input type="text" onkeydown="handleAddChapterTagKey(event, '${ch.id}')" placeholder="+ #etiqueta"
+                  class="w-24 focus:w-32 transition-all px-2 py-0.5 rounded-md font-mono text-[11px] bg-transparent border border-dashed border-editorial-strong text-ink-muted focus:outline-none" />
+              </div>
+            </div>
+
+            <!-- Chapter Prose ContentEditable -->
+            <div id="prose_${ch.id}" contenteditable="true"
+              oninput="updateChapterContent('${ch.id}', this.innerHTML)"
+              data-placeholder="Desarrolla tus ideas, reflexiones o escenas en este capítulo..."
+              class="chapter-prose min-h-[240px]">${ch.content || ''}</div>
+
+            <!-- Socratic Dialogue Blocks inside this chapter -->
+            ${dialoguesHtml}
+          </article>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    window.updateChapterTitle = function(chId, newTitle) {
+      const docObj = getActiveDoc();
+      const ch = docObj?.chapters.find(c => c.id === chId);
+      if (!ch) return;
+      ch.title = newTitle;
+      renderDraggableOutline();
+      renderPresenceBar();
+      triggerSmartSave();
+    };
+
+    let metricsRaf = null;
+    window.updateChapterContent = function(chId, htmlContent) {
+      const docObj = getActiveDoc();
+      const ch = docObj?.chapters.find(c => c.id === chId);
+      if (!ch) return;
+      ch.content = htmlContent;
+      if (!metricsRaf) {
+        metricsRaf = requestAnimationFrame(() => {
+          metricsRaf = null;
+          const plain = stripHtml(ch.content);
+          const words = plain ? plain.split(/\s+/).filter(Boolean).length : 0;
+          const wEl = document.getElementById('outline_words_' + chId);
+          if (wEl) wEl.textContent = words + ' pal.';
+          updateRhythmAndDepthMetrics();
+        });
+      }
+      triggerSmartSave();
+    };
+
+    window.handleAddChapterTagKey = function(e, chId) {
+      if (e.key === 'Enter' || e.key === ',') {
+        e.preventDefault();
+        const raw = e.target.value.replace(/^#+/, '').trim().toLowerCase().replace(/\s+/g, '-');
+        if (!raw) return;
+        addTagToChapter(chId, raw);
+        e.target.value = '';
+      }
+    };
+
+    function addTagToChapter(chId, tag) {
+      const docObj = getActiveDoc();
+      const ch = docObj?.chapters.find(c => c.id === chId);
+      if (!ch) return;
+      if (!Array.isArray(ch.tags)) ch.tags = [];
+      if (!ch.tags.includes(tag)) {
+        ch.tags.push(tag);
+        renderDraggableOutline();
+        renderChaptersWorkspace();
+        triggerSmartSave();
+      }
+    }
+
+    window.removeChapterTag = function(chId, tagIdx) {
+      const docObj = getActiveDoc();
+      const ch = docObj?.chapters.find(c => c.id === chId);
+      if (!ch || !Array.isArray(ch.tags)) return;
+      ch.tags.splice(tagIdx, 1);
+      renderDraggableOutline();
+      renderChaptersWorkspace();
+      triggerSmartSave();
+    };
+
+    window.insertSocraticDialogueInActiveChapter = function(prefillThesis = '') {
+      const ch = getActiveChapter();
+      if (!ch) return;
+      if (!Array.isArray(ch.dialogues)) ch.dialogues = [];
+
+      ch.dialogues.push({
+        id: uid('dlg'),
+        thesisAuthor: state.userEmail,
+        thesisText: prefillThesis || 'Escribe aquí la tesis, proposición inicial o punto de vista del personaje...',
+        antithesisAuthor: 'Voz Crítica / Coautor',
+        antithesisText: 'Escribe aquí la antítesis filosófica, contrapunto psicológico o respuesta...'
+      });
+
+      renderChaptersWorkspace();
+      updateRhythmAndDepthMetrics();
+      triggerSmartSave();
+      showToast('Bloque de Diálogo Socrático insertado', 'success');
+    };
+
+    window.updateDialogueField = function(chId, dlgId, field, value) {
+      const docObj = getActiveDoc();
+      const ch = docObj?.chapters.find(c => c.id === chId);
+      const dlg = ch?.dialogues?.find(d => d.id === dlgId);
+      if (!dlg) return;
+      dlg[field] = value;
+      if (field === 'antithesisText') {
+        dlg.antithesisAuthor = state.userEmail;
+      }
+      updateRhythmAndDepthMetrics();
+      triggerSmartSave();
+    };
+
+    window.deleteSocraticDialogue = function(chId, dlgId) {
+      const docObj = getActiveDoc();
+      const ch = docObj?.chapters.find(c => c.id === chId);
+      if (!ch) return;
+      ch.dialogues = ch.dialogues.filter(d => d.id !== dlgId);
+      renderChaptersWorkspace();
+      updateRhythmAndDepthMetrics();
+      triggerSmartSave();
+    };
+
+    window.handleDocHeaderChange = function() {
+      const docObj = getActiveDoc();
+      if (!docObj) return;
+      docObj.title = document.getElementById('docTitleInput').value;
+      docObj.subtitle = document.getElementById('docSubtitleInput').value;
+      docObj.category = document.getElementById('docCategorySelect').value;
+      renderDocumentSelector();
+      triggerSmartSave();
+    };
+
+    window.execEditorCmd = function(cmd) {
+      document.execCommand(cmd, false, null);
+    };
+
+    window.execBlockCmd = function(tag) {
+      document.execCommand('formatBlock', false, tag);
+    };
+
+    // ------------------------------------------------------------------------
+    // 10. FLOATING CONTEXTUAL SELECTION TOOLBAR ("Menú flotante contextual")
+    // ------------------------------------------------------------------------
+    document.addEventListener('mouseup', () => setTimeout(evaluateTextSelection, 15));
+    document.addEventListener('keyup', () => setTimeout(evaluateTextSelection, 15));
+
+    function evaluateTextSelection() {
+      const menu = document.getElementById('floatingSelectionMenu');
+      const sel = window.getSelection();
+      if (!sel || sel.isCollapsed || !sel.rangeCount) {
+        menu.classList.add('hidden');
+        return;
+      }
+
+      const selectedText = sel.toString().trim();
+      if (selectedText.length < 3) {
+        menu.classList.add('hidden');
+        return;
+      }
+
+      // Ensure selection is inside the editor container
+      const editorArea = document.getElementById('chaptersEditorList');
+      if (!editorArea || !editorArea.contains(sel.anchorNode)) {
+        menu.classList.add('hidden');
+        return;
+      }
+
+      state.lastHighlightedText = selectedText;
+      const range = sel.getRangeAt(0);
+      const rect = range.getBoundingClientRect();
+
+      const topPos = Math.max(12, rect.top - 52);
+      const leftPos = Math.min(window.innerWidth - 210, Math.max(210, rect.left + rect.width / 2));
+
+      menu.style.top = `${topPos}px`;
+      menu.style.left = `${leftPos}px`;
+      menu.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    window.handleSelectionAction = function(action) {
+      const quote = state.lastHighlightedText;
+      document.getElementById('floatingSelectionMenu').classList.add('hidden');
+      if (!quote) return;
+
+      if (action === 'note') {
+        state.pendingLinkedQuote = quote;
+        document.getElementById('linkedQuotePreviewText').textContent = `«${quote}»`;
+        document.getElementById('linkedQuotePreviewBox').classList.remove('hidden');
+        switchRightTab('notas');
+        if (window.innerWidth < 1024) toggleMobileDrawer('right');
+        document.getElementById('newNoteText').focus();
+      } else if (action === 'influence') {
+        switchRightTab('influencias');
+        if (window.innerWidth < 1024) toggleMobileDrawer('right');
+        document.getElementById('infCitaInput').value = quote;
+        document.getElementById('infAutorInput').focus();
+      } else if (action === 'tag') {
+        const suggestedTag = quote.split(/\s+/).slice(0, 2).join('-').toLowerCase().replace(/[^a-z0-9áéíóúñ-]/g, '');
+        const ch = getActiveChapter();
+        if (ch && suggestedTag) {
+          addTagToChapter(ch.id, suggestedTag);
+          showToast(`Etiqueta #${suggestedTag} vinculada al capítulo`, 'success');
+        }
+      } else if (action === 'dialogue') {
+        insertSocraticDialogueInActiveChapter(quote);
+      } else if (action === 'mentor') {
+        state.mentorSelectedPassage = quote;
+        document.getElementById('mentorPassageText').textContent = `«${quote}»`;
+        document.getElementById('mentorPassageFocusBox').classList.remove('hidden');
+        switchRightTab('mentor');
+        if (window.innerWidth < 1024) toggleMobileDrawer('right');
+        runMentorAI('socratic');
+      }
+    };
+
+    // ------------------------------------------------------------------------
+    // 11. RHYTHM & DEPTH METRICS ("Métricas de ritmo y profundidad")
+    // ------------------------------------------------------------------------
+    function updateRhythmAndDepthMetrics() {
+      const docObj = getActiveDoc();
+      if (!docObj) return;
+
+      let proseWords = 0;
+      let dialogueWords = 0;
+      let allWordsArray = [];
+
+      (docObj.chapters || []).forEach(ch => {
+        const pText = stripHtml(ch.content);
+        const pArr = pText ? pText.split(/\s+/).filter(Boolean) : [];
+        proseWords += pArr.length;
+        allWordsArray.push(...pArr);
+
+        (ch.dialogues || []).forEach(d => {
+          const dText = `${d.thesisText || ''} ${d.antithesisText || ''}`.trim();
+          const dArr = dText ? dText.split(/\s+/).filter(Boolean) : [];
+          dialogueWords += dArr.length;
+          allWordsArray.push(...dArr);
+        });
+      });
+
+      const notesWords = (docObj.notas || []).reduce((acc, n) => {
+        const arr = (n.texto || '').trim().split(/\s+/).filter(Boolean);
+        return acc + arr.length;
+      }, 0);
+
+      const totalManuscriptWords = proseWords + dialogueWords;
+      const readMinutes = totalManuscriptWords === 0 ? 0 : Math.max(1, Math.ceil(totalManuscriptWords / 200));
+
+      // Vocabulary richness / concept density (Type-Token Ratio on normalized words > 3 chars)
+      const meaningfulWords = allWordsArray
+        .map(w => w.toLowerCase().replace(/[^a-záéíóúüñ]/g, ''))
+        .filter(w => w.length > 3);
+      const uniqueMeaningful = new Set(meaningfulWords);
+      const richnessPct = meaningfulWords.length > 0
+        ? Math.min(100, Math.round((uniqueMeaningful.size / meaningfulWords.length) * 100))
+        : 0;
+
+      document.getElementById('metricTotalWords').textContent = totalManuscriptWords.toLocaleString('es-ES');
+      document.getElementById('metricReadTime').textContent = `${readMinutes} min`;
+      document.getElementById('metricLexicalRichness').textContent = `${richnessPct}%`;
+      document.getElementById('zenWordStats').textContent = `${totalManuscriptWords} palabras · ${readMinutes} min`;
+
+      // Distribution bar
+      const grandTotal = Math.max(1, proseWords + dialogueWords + notesWords);
+      document.getElementById('distBarProse').style.width = `${Math.round((proseWords / grandTotal) * 100)}%`;
+      document.getElementById('distBarDialogue').style.width = `${Math.round((dialogueWords / grandTotal) * 100)}%`;
+      document.getElementById('distBarNotes').style.width = `${Math.round((notesWords / grandTotal) * 100)}%`;
+    }
+
+    // ------------------------------------------------------------------------
+    // 12. INTERACTIVE CONCEPT MAP ("Tablero de conexiones / Mapa conceptual")
+    // ------------------------------------------------------------------------
+    window.switchWorkspaceMode = function(mode) {
+      state.workspaceMode = mode;
+      const editorView = document.getElementById('editorViewContainer');
+      const mapView = document.getElementById('conceptMapViewContainer');
+      const btnEd = document.getElementById('btnModeEditor');
+      const btnMap = document.getElementById('btnModeMap');
+
+      if (mode === 'editor') {
+        editorView.classList.remove('hidden');
+        mapView.classList.add('hidden');
+        btnEd.className = 'px-3 py-1 rounded-lg bg-elevated text-ink shadow-sm transition flex items-center gap-1.5';
+        btnMap.className = 'px-3 py-1 rounded-lg text-ink-muted hover:text-ink transition flex items-center gap-1.5';
+      } else {
+        editorView.classList.add('hidden');
+        mapView.classList.remove('hidden');
+        btnMap.className = 'px-3 py-1 rounded-lg bg-elevated text-ink shadow-sm transition flex items-center gap-1.5';
+        btnEd.className = 'px-3 py-1 rounded-lg text-ink-muted hover:text-ink transition flex items-center gap-1.5';
+        renderConceptMap();
+      }
+    };
+
+    window.addConceptNode = function() {
+      const docObj = getActiveDoc();
+      if (!docObj) return;
+      if (!docObj.conceptMap) docObj.conceptMap = { nodes: [], edges: [] };
+
+      const count = docObj.conceptMap.nodes.length;
+      docObj.conceptMap.nodes.push({
+        id: uid('node'),
+        title: `Concepto ${count + 1}`,
+        type: 'Idea/Tesis',
+        x: 120 + (count % 4) * 230,
+        y: 100 + Math.floor(count / 4) * 180,
+        notes: 'Haz clic para editar esta idea...'
+      });
+
+      renderConceptMap();
+      triggerSmartSave();
+    };
+
+    window.toggleConnectMode = function() {
+      state.connectNodesMode = !state.connectNodesMode;
+      state.connectSourceNodeId = null;
+      const btn = document.getElementById('btnConnectNodesMode');
+      const label = document.getElementById('connectModeLabel');
+      if (state.connectNodesMode) {
+        btn.className = 'px-3 py-1.5 rounded-xl bg-teal-accent text-white text-xs font-semibold transition flex items-center gap-1.5';
+        label.textContent = 'Selecciona nodo origen...';
+      } else {
+        btn.className = 'px-3 py-1.5 rounded-xl bg-elevated border border-editorial hover-editorial text-xs font-semibold text-ink transition flex items-center gap-1.5';
+        label.textContent = 'Conectar Nodos';
+      }
+    };
+
+    function handleNodeClickForConnection(nodeId) {
+      if (!state.connectNodesMode) return;
+      const docObj = getActiveDoc();
+      if (!docObj) return;
+
+      if (!state.connectSourceNodeId) {
+        state.connectSourceNodeId = nodeId;
+        document.getElementById('connectModeLabel').textContent = 'Ahora clic en nodo destino...';
+        renderConceptMap();
+      } else if (state.connectSourceNodeId !== nodeId) {
+        const relation = document.getElementById('connectionRelationSelect').value;
+        docObj.conceptMap.edges.push({
+          id: uid('edge'),
+          from: state.connectSourceNodeId,
+          to: nodeId,
+          label: relation
+        });
+        state.connectSourceNodeId = null;
+        toggleConnectMode();
+        renderConceptMap();
+        triggerSmartSave();
+        showToast(`Conexión "${relation}" creada`, 'success');
+      }
+    }
+
+    window.updateConceptNodeField = function(nodeId, field, value) {
+      const docObj = getActiveDoc();
+      const node = docObj?.conceptMap?.nodes?.find(n => n.id === nodeId);
+      if (!node) return;
+      node[field] = value;
+      triggerSmartSave();
+    };
+
+    window.deleteConceptNode = function(nodeId) {
+      const docObj = getActiveDoc();
+      if (!docObj?.conceptMap) return;
+      docObj.conceptMap.nodes = docObj.conceptMap.nodes.filter(n => n.id !== nodeId);
+      docObj.conceptMap.edges = docObj.conceptMap.edges.filter(e => e.from !== nodeId && e.to !== nodeId);
+      renderConceptMap();
+      triggerSmartSave();
+    };
+
+    window.convertNodeToChapter = function(nodeId) {
+      const docObj = getActiveDoc();
+      const node = docObj?.conceptMap?.nodes?.find(n => n.id === nodeId);
+      if (!node) return;
+
+      addNewChapterBlock(node.title);
+      const ch = getActiveChapter();
+      if (ch && node.notes) {
+        ch.content = `<p>${escapeHtml(node.notes)}</p>`;
+      }
+      switchWorkspaceMode('editor');
+      renderChaptersWorkspace();
+      triggerSmartSave();
+      showToast(`Nodo "${node.title}" convertido en capítulo`, 'success');
+    };
+
+    function renderConceptMap() {
+      const docObj = getActiveDoc();
+      if (!docObj) return;
+      if (!docObj.conceptMap) docObj.conceptMap = { nodes: [], edges: [] };
+
+      const nodes = docObj.conceptMap.nodes || [];
+      const edges = docObj.conceptMap.edges || [];
+      const nodesLayer = document.getElementById('conceptMapNodesLayer');
+      const svgLayer = document.getElementById('conceptMapEdgesSvg');
+
+      const typeBadgeStyles = {
+        'Idea/Tesis': 'bg-amber-soft text-amber-accent',
+        'Personaje': 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-300',
+        'Conflicto Interno': 'bg-rose-500/15 text-rose-600 dark:text-rose-300',
+        'Corriente Filosófica': 'bg-teal-soft text-teal-accent',
+        'Giro de Trama': 'bg-purple-500/15 text-purple-600 dark:text-purple-300'
+      };
+
+      nodesLayer.innerHTML = nodes.map(node => {
+        const isSelectedSource = state.connectSourceNodeId === node.id;
+        return `
+          <div id="cnode_${node.id}"
+            onmousedown="startNodeDrag(event, '${node.id}')"
+            onclick="handleNodeClickForConnection('${node.id}')"
+            style="left: ${node.x}px; top: ${node.y}px;"
+            class="absolute w-60 p-3.5 rounded-2xl bg-elevated border-2 ${isSelectedSource ? 'border-sky-500 ring-2 ring-sky-500/30' : 'border-editorial'} shadow-editorial cursor-move select-none space-y-2">
+            <div class="flex items-center justify-between gap-1">
+              <select onmousedown="event.stopPropagation()" onchange="updateConceptNodeField('${node.id}', 'type', this.value); renderConceptMap();"
+                class="px-2 py-0.5 rounded-md text-[10px] font-semibold ${typeBadgeStyles[node.type] || 'bg-sidebar text-ink'} focus:outline-none cursor-pointer">
+                <option value="Idea/Tesis" ${node.type === 'Idea/Tesis' ? 'selected' : ''}>Idea/Tesis</option>
+                <option value="Personaje" ${node.type === 'Personaje' ? 'selected' : ''}>Personaje</option>
+                <option value="Conflicto Interno" ${node.type === 'Conflicto Interno' ? 'selected' : ''}>Conflicto Interno</option>
+                <option value="Corriente Filosófica" ${node.type === 'Corriente Filosófica' ? 'selected' : ''}>Corriente Filosófica</option>
+                <option value="Giro de Trama" ${node.type === 'Giro de Trama' ? 'selected' : ''}>Giro de Trama</option>
+              </select>
+              <button type="button" onmousedown="event.stopPropagation()" onclick="deleteConceptNode('${node.id}')" class="text-ink-muted hover:text-rose-500">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+
+            <input type="text" value="${escapeHtml(node.title)}"
+              onmousedown="event.stopPropagation()"
+              oninput="updateConceptNodeField('${node.id}', 'title', this.value)"
+              class="w-full bg-transparent font-serif font-bold text-sm text-ink focus:outline-none" />
+
+            <textarea rows="2" onmousedown="event.stopPropagation()"
+              oninput="updateConceptNodeField('${node.id}', 'notes', this.value)"
+              class="w-full bg-input border border-editorial rounded-lg p-1.5 text-[11px] text-ink-secondary resize-none focus:outline-none">${escapeHtml(node.notes || '')}</textarea>
+
+            <button type="button" onmousedown="event.stopPropagation()" onclick="convertNodeToChapter('${node.id}')"
+              class="w-full py-1 px-2 rounded-lg bg-sidebar hover-editorial text-[10px] font-semibold text-amber-accent flex items-center justify-center gap-1 transition">
+              <i data-lucide="file-plus-2" class="w-3 h-3"></i>
+              <span>Convertir en Capítulo</span>
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      // Draw SVG Edges
+      let edgesSvgContent = `
+        <defs>
+          <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" fill="#3B82F6" />
+          </marker>
+        </defs>
+      `;
+
+      edges.forEach(edge => {
+        const fromNode = nodes.find(n => n.id === edge.from);
+        const toNode = nodes.find(n => n.id === edge.to);
+        if (!fromNode || !toNode) return;
+
+        const x1 = fromNode.x + 120;
+        const y1 = fromNode.y + 75;
+        const x2 = toNode.x + 120;
+        const y2 = toNode.y + 75;
+        const mx = (x1 + x2) / 2;
+        const my = (y1 + y2) / 2;
+
+        edgesSvgContent += `
+          <line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#3B82F6" stroke-width="2" stroke-dasharray="4 2" marker-end="url(#arrowhead)" />
+          <rect x="${mx - 44}" y="${my - 10}" width="88" height="20" rx="6" fill="var(--bg-elevated)" stroke="var(--border-strong)" />
+          <text x="${mx}" y="${my + 4}" text-anchor="middle" font-size="10" font-family="JetBrains Mono, monospace" fill="var(--text-primary)">${escapeHtml(edge.label)}</text>
+        `;
+      });
+
+      svgLayer.innerHTML = edgesSvgContent;
+      lucide.createIcons();
+    }
+
+    window.startNodeDrag = function(e, nodeId) {
+      if (state.connectNodesMode) return;
+      const docObj = getActiveDoc();
+      const node = docObj?.conceptMap?.nodes?.find(n => n.id === nodeId);
+      if (!node) return;
+
+      const startX = e.clientX;
+      const startY = e.clientY;
+      const origX = node.x;
+      const origY = node.y;
+
+      function onMouseMove(moveEvt) {
+        node.x = Math.max(10, origX + (moveEvt.clientX - startX));
+        node.y = Math.max(10, origY + (moveEvt.clientY - startY));
+        renderConceptMap();
+      }
+
+      function onMouseUp() {
+        document.removeEventListener('mousemove', onMouseMove);
+        document.removeEventListener('mouseup', onMouseUp);
+        triggerSmartSave();
+      }
+
+      document.addEventListener('mousemove', onMouseMove);
+      document.addEventListener('mouseup', onMouseUp);
+    };
+
+    // ------------------------------------------------------------------------
+    // 13. RIGHT SIDEBAR PANELS: RUMBO, NOTAS, INFLUENCIAS, DIFF & MENTOR IA
+    // ------------------------------------------------------------------------
+    window.switchRightTab = function(tabName) {
+      state.rightTab = tabName;
+      document.querySelectorAll('.rtab-btn').forEach(btn => {
+        if (btn.dataset.rtab === tabName) {
+          btn.className = 'rtab-btn py-2 px-1 flex flex-col items-center gap-1 border-b-2 border-blue-500 text-amber-accent font-semibold transition';
+        } else {
+          btn.className = 'rtab-btn py-2 px-1 flex flex-col items-center gap-1 border-b-2 border-transparent text-ink-muted hover:text-ink transition';
+        }
+      });
+      document.querySelectorAll('.rtab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`rtab-${tabName}`).classList.remove('hidden');
+    };
+
+    // --- RUMBO ---
+    function renderRumboPanel() {
+      const docObj = getActiveDoc();
+      if (!docObj) return;
+      const rumbo = docObj.rumbo || { tesis: '', tono: 'Contemplativo', hitos: [] };
+      document.getElementById('rumboTesisInput').value = rumbo.tesis || '';
+      document.getElementById('rumboTonoSelect').value = rumbo.tono || 'Contemplativo';
+
+      const hitos = rumbo.hitos || [];
+      const done = hitos.filter(h => h.estado === 'completado').length;
+      const pct = hitos.length === 0 ? 0 : Math.round((done / hitos.length) * 100);
+      document.getElementById('hitosPctLabel').textContent = `${pct}%`;
+      document.getElementById('hitosPctBar').style.width = `${pct}%`;
+
+      const list = document.getElementById('hitosListContainer');
+      if (hitos.length === 0) {
+        list.innerHTML = `<p class="text-[11px] text-ink-muted text-center py-3">Sin hitos definidos aún.</p>`;
+        return;
+      }
+
+      const badges = {
+        pendiente: { text: 'Pendiente', cls: 'bg-canvas text-ink-muted border border-editorial' },
+        en_curso: { text: 'En curso', cls: 'bg-amber-soft text-amber-accent' },
+        completado: { text: 'Completado', cls: 'bg-teal-soft text-teal-accent' }
+      };
+
+      list.innerHTML = hitos.map(h => {
+        const b = badges[h.estado] || badges.pendiente;
+        return `
+          <div class="p-3 rounded-xl bg-elevated border border-editorial space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <button type="button" onclick="cycleMilestone('${h.id}')" class="px-2 py-0.5 rounded text-[10px] font-semibold ${b.cls}">${b.text}</button>
+              <button type="button" onclick="deleteMilestone('${h.id}')" class="text-ink-muted hover:text-rose-500"><i data-lucide="x" class="w-3 h-3"></i></button>
+            </div>
+            <p class="text-xs font-semibold text-ink ${h.estado === 'completado' ? 'line-through opacity-65' : ''}">${escapeHtml(h.titulo)}</p>
+            ${h.descripcion ? `<p class="text-[11px] text-ink-secondary">${escapeHtml(h.descripcion)}</p>` : ''}
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    window.handleRumboChange = function() {
+      const docObj = getActiveDoc();
+      if (!docObj) return;
+      if (!docObj.rumbo) docObj.rumbo = { tesis: '', tono: 'Contemplativo', hitos: [] };
+      docObj.rumbo.tesis = document.getElementById('rumboTesisInput').value;
+      docObj.rumbo.tono = document.getElementById('rumboTonoSelect').value;
+      triggerSmartSave();
+    };
+
+    window.addMilestone = function(e) {
+      e.preventDefault();
+      const docObj = getActiveDoc();
+      if (!docObj) return;
+      const t = document.getElementById('newHitoTitle');
+      const d = document.getElementById('newHitoDesc');
+      if (!docObj.rumbo) docObj.rumbo = { tesis: '', tono: 'Contemplativo', hitos: [] };
+      docObj.rumbo.hitos.push({ id: uid('h'), titulo: t.value.trim(), descripcion: d.value.trim(), estado: 'pendiente' });
+      t.value = '';
+      d.value = '';
+      renderRumboPanel();
+      triggerSmartSave();
+    };
+
+    window.cycleMilestone = function(id) {
+      const docObj = getActiveDoc();
+      const h = docObj?.rumbo?.hitos?.find(x => x.id === id);
+      if (!h) return;
+      const states = ['pendiente', 'en_curso', 'completado'];
+      h.estado = states[(states.indexOf(h.estado) + 1) % states.length];
+      renderRumboPanel();
+      triggerSmartSave();
+    };
+
+    window.deleteMilestone = function(id) {
+      const docObj = getActiveDoc();
+      if (!docObj?.rumbo?.hitos) return;
+      docObj.rumbo.hitos = docObj.rumbo.hitos.filter(x => x.id !== id);
+      renderRumboPanel();
+      triggerSmartSave();
+    };
+
+    // --- NOTAS MARGINALES ---
+    window.selectNoteColor = function(color) {
+      state.selectedNoteColor = color;
+      document.querySelectorAll('.ncolor-btn').forEach(btn => {
+        btn.classList.toggle('opacity-65', btn.dataset.ncolor !== color);
+        btn.classList.toggle('ring-2', btn.dataset.ncolor === color);
+        btn.classList.toggle('ring-offset-2', btn.dataset.ncolor === color);
+      });
+    };
+
+    window.clearLinkedQuote = function() {
+      state.pendingLinkedQuote = '';
+      document.getElementById('linkedQuotePreviewBox').classList.add('hidden');
+    };
+
+    window.addMarginalNote = function(e) {
+      e.preventDefault();
+      const docObj = getActiveDoc();
+      if (!docObj) return;
+      const txtEl = document.getElementById('newNoteText');
+      if (!Array.isArray(docObj.notas)) docObj.notas = [];
+
+      docObj.notas.unshift({
+        id: uid('nota'),
+        autor: state.userEmail,
+        quote: state.pendingLinkedQuote || '',
+        texto: txtEl.value.trim(),
+        color: state.selectedNoteColor,
+        fecha: new Date().toISOString()
+      });
+
+      txtEl.value = '';
+      clearLinkedQuote();
+      renderMarginalNotes();
+      updateRhythmAndDepthMetrics();
+      triggerSmartSave();
+      showToast('Nota marginal fijada', 'success');
+    };
+
+    window.deleteMarginalNote = function(id) {
+      const docObj = getActiveDoc();
+      if (!docObj) return;
+      docObj.notas = (docObj.notas || []).filter(n => n.id !== id);
+      renderMarginalNotes();
+      updateRhythmAndDepthMetrics();
+      triggerSmartSave();
+    };
+
+    function renderMarginalNotes() {
+      const docObj = getActiveDoc();
+      const container = document.getElementById('notesListContainer');
+      const notas = docObj?.notas || [];
+
+      if (notas.length === 0) {
+        container.innerHTML = `<p class="text-[11px] text-ink-muted text-center py-4">Subraya cualquier frase del texto para crear una nota vinculada.</p>`;
+        return;
+      }
+
+      const borderMap = { amber: 'border-l-blue-500', teal: 'border-l-sky-500', indigo: 'border-l-indigo-500' };
+      container.innerHTML = notas.map(n => `
+        <div class="p-3 rounded-xl bg-elevated border border-editorial border-l-4 ${borderMap[n.color] || 'border-l-blue-500'} space-y-1.5">
+          <div class="flex items-center justify-between text-[10px] text-ink-muted">
+            <span class="font-mono truncate max-w-[175px]">${escapeHtml(n.autor)}</span>
+            <div class="flex items-center gap-1.5">
+              <span>${formatTimeAgo(n.fecha)}</span>
+              <button type="button" onclick="deleteMarginalNote('${n.id}')" class="hover:text-rose-500"><i data-lucide="x" class="w-3 h-3"></i></button>
+            </div>
+          </div>
+          ${n.quote ? `<blockquote class="font-serif italic text-[11px] text-ink-secondary bg-canvas p-2 rounded-lg border-l-2 border-blue-500">«${escapeHtml(n.quote)}»</blockquote>` : ''}
+          <p class="text-xs text-ink leading-relaxed whitespace-pre-line">${escapeHtml(n.texto)}</p>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    // --- INFLUENCIAS ---
+    window.addInfluence = function(e) {
+      e.preventDefault();
+      const docObj = getActiveDoc();
+      if (!docObj) return;
+      if (!Array.isArray(docObj.influencias)) docObj.influencias = [];
+
+      docObj.influencias.unshift({
+        id: uid('inf'),
+        autor: document.getElementById('infAutorInput').value.trim(),
+        cita: document.getElementById('infCitaInput').value.trim(),
+        conexion: document.getElementById('infConexionInput').value.trim()
+      });
+
+      document.getElementById('infAutorInput').value = '';
+      document.getElementById('infCitaInput').value = '';
+      document.getElementById('infConexionInput').value = '';
+      renderInfluencesList();
+      triggerSmartSave();
+      showToast('Influencia bibliográfica guardada', 'success');
+    };
+
+    window.insertInfluenceCitation = function(infId) {
+      const docObj = getActiveDoc();
+      const inf = docObj?.influencias?.find(i => i.id === infId);
+      const ch = getActiveChapter();
+      if (!inf || !ch) return;
+
+      const citationHtml = `<blockquote>«${escapeHtml(inf.cita)}» — <strong>${escapeHtml(inf.autor)}</strong></blockquote><p></p>`;
+      ch.content = (ch.content || '') + citationHtml;
+      renderChaptersWorkspace();
+      updateRhythmAndDepthMetrics();
+      triggerSmartSave();
+      showToast('Cita insertada al final del capítulo activo', 'success');
+    };
+
+    window.deleteInfluence = function(id) {
+      const docObj = getActiveDoc();
+      if (!docObj) return;
+      docObj.influencias = (docObj.influencias || []).filter(i => i.id !== id);
+      renderInfluencesList();
+      triggerSmartSave();
+    };
+
+    function renderInfluencesList() {
+      const docObj = getActiveDoc();
+      const container = document.getElementById('influencesListContainer');
+      const list = docObj?.influencias || [];
+
+      if (list.length === 0) {
+        container.innerHTML = `<p class="text-[11px] text-ink-muted text-center py-4">Registra autores, filósofos u obras que dialogan con tu texto.</p>`;
+        return;
+      }
+
+      container.innerHTML = list.map(inf => `
+        <div class="p-3 rounded-xl bg-elevated border border-editorial space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <h4 class="text-xs font-bold text-ink">${escapeHtml(inf.autor)}</h4>
+            <button type="button" onclick="deleteInfluence('${inf.id}')" class="text-ink-muted hover:text-rose-500"><i data-lucide="x" class="w-3 h-3"></i></button>
+          </div>
+          <p class="font-serif italic text-xs text-ink-secondary border-l-2 border-sky-500 pl-2">«${escapeHtml(inf.cita)}»</p>
+          ${inf.conexion ? `<p class="text-[11px] text-ink-muted">${escapeHtml(inf.conexion)}</p>` : ''}
+          <button type="button" onclick="insertInfluenceCitation('${inf.id}')"
+            class="w-full py-1.5 px-2.5 rounded-lg bg-teal-soft text-teal-accent font-semibold text-[11px] hover:opacity-90 transition">
+            Citar en el texto
+          </button>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    // --- VERSION SNAPSHOTS & VISUAL DIFF COMPARATOR ---
+    function getFullPlainTextFromDoc(docObj) {
+      return (docObj.chapters || []).map(ch => {
+        const prose = stripHtml(ch.content);
+        const dlgs = (ch.dialogues || []).map(d => `[Tesis]: ${d.thesisText} [Antítesis]: ${d.antithesisText}`).join(' ');
+        return `${ch.title}: ${prose} ${dlgs}`;
+      }).join('\n\n').trim();
+    }
+
+    window.createSnapshot = function(e) {
+      e.preventDefault();
+      const docObj = getActiveDoc();
+      if (!docObj) return;
+      const input = document.getElementById('snapshotTitleInput');
+      const name = input.value.trim() || `Instantánea ${new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}`;
+
+      if (!Array.isArray(docObj.snapshots)) docObj.snapshots = [];
+      docObj.snapshots.unshift({
+        id: uid('snap'),
+        name,
+        author: state.userEmail,
+        date: new Date().toISOString(),
+        plainTextSnapshot: getFullPlainTextFromDoc(docObj),
+        chapters: JSON.parse(JSON.stringify(docObj.chapters || []))
+      });
+
+      if (docObj.snapshots.length > 20) docObj.snapshots = docObj.snapshots.slice(0, 20);
+      input.value = '';
+      renderSnapshotsList();
+      triggerSmartSave();
+      showToast(`Instantánea "${name}" guardada`, 'success');
+    };
+
+    function renderSnapshotsList() {
+      const docObj = getActiveDoc();
+      const container = document.getElementById('snapshotsListContainer');
+      const snaps = docObj?.snapshots || [];
+
+      if (snaps.length === 0) {
+        container.innerHTML = `<p class="text-[11px] text-ink-muted text-center py-2">Sin instantáneas guardadas.</p>`;
+        return;
+      }
+
+      container.innerHTML = snaps.map(s => `
+        <div class="p-2.5 rounded-xl bg-input border border-editorial flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-xs font-semibold text-ink truncate">${escapeHtml(s.name)}</p>
+            <p class="text-[10px] font-mono text-ink-muted">${formatTimeAgo(s.date)} · ${escapeHtml(s.author.split('@')[0])}</p>
+          </div>
+          <button type="button" onclick="openDiffComparatorModal('${s.id}')" class="px-2 py-1 rounded-lg bg-canvas border border-editorial hover-editorial text-[10px] font-semibold text-teal-accent shrink-0">
+            Ver Diff
+          </button>
+        </div>
+      `).join('');
+    }
+
+    window.openDiffComparatorModal = function(preselectBaseId = null) {
+      const docObj = getActiveDoc();
+      if (!docObj) return;
+      const snaps = docObj.snapshots || [];
+
+      const baseSelect = document.getElementById('diffBaseSelect');
+      const targetSelect = document.getElementById('diffTargetSelect');
+
+      const optionsHtml = snaps.map(s =>
+        `<option value="${s.id}" ${s.id === preselectBaseId ? 'selected' : ''}>${escapeHtml(s.name)} (${formatTimeAgo(s.date)})</option>`
+      ).join('');
+
+      baseSelect.innerHTML = optionsHtml || `<option value="current">Borrador Actual</option>`;
+      targetSelect.innerHTML = `<option value="current" selected>Borrador Actual (En vivo)</option>` + optionsHtml;
+
+      document.getElementById('diffComparatorModal').classList.remove('hidden');
+      renderVisualDiff();
+      lucide.createIcons();
+    };
+
+    // Word-level LCS Diff Algorithm
+    function computeWordDiff(oldText, newText) {
+      const a = oldText.split(/\s+/).filter(Boolean);
+      const b = newText.split(/\s+/).filter(Boolean);
+      const m = a.length, n = b.length;
+
+      // Guard against massive inputs with fast fallback
+      if (m * n > 90000) {
+        return [
+          { type: 'removed', text: oldText },
+          { type: 'added', text: newText }
+        ];
+      }
+
+      const dp = Array.from({ length: m + 1 }, () => new Uint16Array(n + 1));
+      for (let i = m - 1; i >= 0; i--) {
+        for (let j = n - 1; j >= 0; j--) {
+          dp[i][j] = a[i] === b[j] ? 1 + dp[i + 1][j + 1] : Math.max(dp[i + 1][j], dp[i][j + 1]);
+        }
+      }
+
+      const result = [];
+      let i = 0, j = 0;
+      while (i < m && j < n) {
+        if (a[i] === b[j]) {
+          result.push({ type: 'same', text: a[i] });
+          i++; j++;
+        } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+          result.push({ type: 'removed', text: a[i] });
+          i++;
+        } else {
+          result.push({ type: 'added', text: b[j] });
+          j++;
+        }
+      }
+      while (i < m) result.push({ type: 'removed', text: a[i++] });
+      while (j < n) result.push({ type: 'added', text: b[j++] });
+      return result;
+    }
+
+    window.renderVisualDiff = function() {
+      const docObj = getActiveDoc();
+      if (!docObj) return;
+      const baseId = document.getElementById('diffBaseSelect').value;
+      const targetId = document.getElementById('diffTargetSelect').value;
+
+      const getTextById = (id) => {
+        if (id === 'current') return getFullPlainTextFromDoc(docObj);
+        const snap = (docObj.snapshots || []).find(s => s.id === id);
+        return snap ? (snap.plainTextSnapshot || '') : '';
+      };
+
+      const oldStr = getTextById(baseId);
+      const newStr = getTextById(targetId);
+      const tokens = computeWordDiff(oldStr, newStr);
+
+      const container = document.getElementById('diffOutputContainer');
+      if (tokens.length === 0) {
+        container.innerHTML = `<p class="text-xs text-ink-muted">No hay contenido para comparar.</p>`;
+        return;
+      }
+
+      container.innerHTML = `<div class="leading-loose">` + tokens.map(t => {
+        if (t.type === 'added') {
+          return `<span class="px-1 py-0.5 rounded bg-emerald-500/20 text-emerald-800 dark:text-emerald-200 font-medium">+${escapeHtml(t.text)}</span> `;
+        }
+        if (t.type === 'removed') {
+          return `<span class="px-1 py-0.5 rounded bg-rose-500/20 text-rose-800 dark:text-rose-200 line-through">-${escapeHtml(t.text)}</span> `;
+        }
+        return `<span>${escapeHtml(t.text)}</span> `;
+      }).join('') + `</div>`;
+    };
+
+    window.restoreSelectedBaseVersion = function() {
+      const docObj = getActiveDoc();
+      const baseId = document.getElementById('diffBaseSelect').value;
+      if (!docObj || baseId === 'current') {
+        closeModal('diffComparatorModal');
+        return;
+      }
+      const snap = (docObj.snapshots || []).find(s => s.id === baseId);
+      if (!snap || !Array.isArray(snap.chapters)) return;
+
+      docObj.chapters = JSON.parse(JSON.stringify(snap.chapters));
+      state.activeChapterId = docObj.chapters[0]?.id || null;
+      closeModal('diffComparatorModal');
+      renderAllWorkspacePanels();
+      triggerSmartSave();
+      showToast(`Restaurado a "${snap.name}"`, 'success');
+    };
+
+    // --- EXPORT & JSON BACKUP ---
+    window.exportDocument = function(fmt) {
+      const docObj = getActiveDoc();
+      if (!docObj) return;
+      const slug = (docObj.title || 'logos-trama').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-') || 'manuscrito';
+
+      let content = '';
+      let mime = 'text/plain;charset=utf-8';
+
+      if (fmt === 'md') {
+        const chaptersMd = (docObj.chapters || []).map(ch => {
+          const dlgsMd = (ch.dialogues || []).map(d => `\n> **[Tesis — ${d.thesisAuthor}]:** ${d.thesisText}\n>\n> **[Antítesis — ${d.antithesisAuthor}]:** ${d.antithesisText}\n`).join('\n');
+          return `## ${ch.title}\n${ch.tags?.length ? `_Etiquetas: ${ch.tags.map(t => '#' + t).join(', ')}_\n\n` : '\n'}${stripHtml(ch.content)}\n${dlgsMd}`;
+        }).join('\n---\n\n');
+
+        content = `# ${docObj.title}\n_${docObj.subtitle || ''}_\n\n**Categoría:** ${docObj.category} | **Tesis Central:** ${docObj.rumbo?.tesis || ''}\n\n---\n\n${chaptersMd}`;
+        mime = 'text/markdown;charset=utf-8';
+      } else if (fmt === 'html') {
+        const chaptersHtml = (docObj.chapters || []).map(ch => `<h2>${escapeHtml(ch.title)}</h2>${ch.content}`).join('');
+        content = `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><title>${escapeHtml(docObj.title)}</title><style>body{font-family:Georgia,serif;max-width:720px;margin:4rem auto;padding:0 1.5rem;line-height:1.85;background:#090D16;color:#F1F5F9;}blockquote{border-left:3px solid #3B82F6;padding-left:1rem;font-style:italic;}</style></head><body><h1>${escapeHtml(docObj.title)}</h1><p><em>${escapeHtml(docObj.subtitle || '')}</em></p><hr/>${chaptersHtml}</body></html>`;
+        mime = 'text/html;charset=utf-8';
+      } else if (fmt === 'txt') {
+        content = `${docObj.title.toUpperCase()}\n${docObj.subtitle || ''}\n====================================\n\n${getFullPlainTextFromDoc(docObj)}`;
+      } else if (fmt === 'json') {
+        content = JSON.stringify(docObj, null, 2);
+        mime = 'application/json;charset=utf-8';
+      }
+
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${slug}.${fmt}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Exportado como ${slug}.${fmt}`, 'success');
+    };
+
+    window.importJsonBackup = function(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (evt) => {
+        try {
+          const parsed = JSON.parse(evt.target.result);
+          if (!parsed.title || !Array.isArray(parsed.chapters)) throw new Error('Formato inválido');
+          parsed.id = uid('doc');
+          parsed.ownerEmail = state.userEmail;
+          state.documents.unshift(parsed);
+          await saveDocToIndexedDB(parsed);
+          selectDocument(parsed.id);
+          triggerSmartSave();
+          showToast('Respaldo .json importado correctamente', 'success');
+        } catch (err) {
+          showToast('El archivo JSON no tiene una estructura válida de Logos & Trama', 'amber');
+        }
+      };
+      reader.readAsText(file);
+    };
+
+    // --- MENTOR IA (Gemini API + Graceful Offline Heuristic Fallback) ---
+    window.clearMentorPassage = function() {
+      state.mentorSelectedPassage = '';
+      document.getElementById('mentorPassageFocusBox').classList.add('hidden');
+    };
+
+    window.runMentorAI = async function(mode) {
+      const docObj = getActiveDoc();
+      if (!docObj) return;
+
+      const loader = document.getElementById('mentorLoadingIndicator');
+      const outputList = document.getElementById('mentorOutputList');
+      loader.classList.remove('hidden');
+
+      const focusPassage = state.mentorSelectedPassage || getFullPlainTextFromDoc(docObj).slice(0, 2200);
+      const modeNames = {
+        socratic: 'Preguntas Socráticas',
+        psychology: 'Profundidad Psicológica',
+        next_step: 'Sugerir Siguiente Paso'
+      };
+
+      const systemInstruction = `Eres un Mentor Filosófico, Psicológico y Narrativo en el estudio "Logos & Trama". Responde en español culto, empático y incisivo. Usa viñetas breves.`;
+      const prompt = `Obra: "${docObj.title}" (${docObj.category}). Tesis: "${docObj.rumbo?.tesis || ''}".
+Modo solicitado: ${modeNames[mode]}.
+Texto/Pasaje a analizar:
+"${focusPassage}"
+
+Ofrece 3 reflexiones o preguntas concretas y profundas.`;
+
+      let responseText = '';
+      try {
+        const apiKey = ""; // Runtime-injected key
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            systemInstruction: { parts: [{ text: systemInstruction }] }
+          })
+        });
+        if (!res.ok) throw new Error('API fallback');
+        const data = await res.json();
+        responseText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        if (!responseText) throw new Error('Empty AI text');
+      } catch (err) {
+        // Graceful offline/local intellectual heuristic fallback
+        const fallbacks = {
+          socratic: `1. ¿Qué supuesto implícito sostiene tu afirmación central si invirtiéramos completamente la premisa?\n2. ¿De qué manera la experiencia concreta contradice o matiza la abstracción que propones aquí?\n3. Si un interlocutor escéptico leyera este pasaje, ¿cuál sería su objeción más honesta?`,
+          psychology: `1. ¿Qué emoción subyacente o mecanismo de defensa opera bajo la superficie de este fragmento?\n2. Observa la tensión entre lo que el sujeto declara querer y lo que realmente evita afrontar.\n3. ¿Qué transformación interna necesita ocurrir antes de pasar al siguiente movimiento del texto?`,
+          next_step: `1. Introduce un contrapunto o Bloque de Diálogo Socrático que ponga a prueba la tesis actual.\n2. Ancla la reflexión con una escena concreta o una cita de tus Influencias registradas.\n3. Revisa la transición hacia el siguiente hito de tu hoja de ruta en la pestaña Rumbo.`
+        };
+        responseText = fallbacks[mode];
+      }
+
+      loader.classList.add('hidden');
+      const cardId = uid('ai');
+      outputList.insertAdjacentHTML('afterbegin', `
+        <div id="${cardId}" class="p-3.5 rounded-2xl bg-elevated border border-blue-500/40 shadow-editorial space-y-2.5">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="font-bold text-amber-accent uppercase tracking-wider">${modeNames[mode]}</span>
+            <button type="button" onclick="document.getElementById('${cardId}').remove()" class="text-ink-muted hover:text-ink"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+          </div>
+          <p class="text-xs text-ink leading-relaxed whitespace-pre-line">${escapeHtml(responseText)}</p>
+          <button type="button" onclick="saveMentorCardAsNote('${cardId}', '${modeNames[mode]}')"
+            class="w-full py-1.5 px-2.5 rounded-lg bg-amber-soft text-amber-accent text-[11px] font-semibold hover:opacity-90 transition">
+            Guardar en Notas Marginales
+          </button>
+        </div>
+      `);
+      lucide.createIcons();
+    };
+
+    window.saveMentorCardAsNote = function(cardId, label) {
+      const card = document.getElementById(cardId);
+      const docObj = getActiveDoc();
+      if (!card || !docObj) return;
+      const text = card.querySelector('p').innerText.trim();
+      if (!Array.isArray(docObj.notas)) docObj.notas = [];
+      docObj.notas.unshift({
+        id: uid('nota'),
+        autor: `Mentor IA (${label})`,
+        quote: state.mentorSelectedPassage || '',
+        texto: text,
+        color: 'amber',
+        fecha: new Date().toISOString()
+      });
+      renderMarginalNotes();
+      triggerSmartSave();
+      showToast('Sugerencia guardada en Notas', 'success');
+    };
+
+    // ------------------------------------------------------------------------
+    // 14. COLLABORATION BY EMAIL & PRESENCE BAR
+    // ------------------------------------------------------------------------
+    function renderPresenceBar() {
+      const docObj = getActiveDoc();
+      const ch = getActiveChapter();
+      if (!docObj) return;
+
+      const emails = [docObj.ownerEmail, ...(docObj.collaboratorEmails || [])].filter(Boolean);
+      const unique = [...new Set(emails)];
+      const stack = document.getElementById('presenceAvatarsStack');
+      const colors = ['bg-blue-600', 'bg-sky-600', 'bg-indigo-600', 'bg-cyan-600'];
+
+      stack.innerHTML = unique.slice(0, 3).map((em, i) => `
+        <div title="${escapeHtml(em)}" class="w-6 h-6 rounded-full ${colors[i % colors.length]} text-white text-[10px] font-bold flex items-center justify-center ring-2 ring-canvas">
+          ${getInitials(em)}
+        </div>
+      `).join('');
+
+      const activeChTitle = ch ? ch.title : 'Sección activa';
+      document.getElementById('presenceActivityText').textContent = `${state.userName} está editando: ${activeChTitle}`;
+    }
+
+    function updateUserIdentityUI() {
+      document.getElementById('sidebarUserName').textContent = state.userName;
+      document.getElementById('sidebarUserEmail').textContent = state.userEmail;
+      document.getElementById('sidebarUserAvatar').textContent = getInitials(state.userName);
+      document.getElementById('collabUserNameInput').value = state.userName;
+      document.getElementById('collabUserEmailInput').value = state.userEmail;
+      document.getElementById('cloudAuthBadge').textContent = state.cloudConnected ? 'Nube Firebase Activa' : 'Modo Local Activo';
+      renderPresenceBar();
+    }
+
+    window.openCollabModal = function() {
+      updateUserIdentityUI();
+      renderCollaboratorsAccessList();
+      document.getElementById('collabModal').classList.remove('hidden');
+      lucide.createIcons();
+    };
+
+    window.handleQuickIdentitySubmit = async function(e) {
+      e.preventDefault();
+      state.userName = document.getElementById('collabUserNameInput').value.trim();
+      state.userEmail = document.getElementById('collabUserEmailInput').value.trim().toLowerCase();
+      try { localStorage.setItem('logos_trama_user_name', state.userName); localStorage.setItem('logos_trama_user_email', state.userEmail); } catch (e) {}
+
+      if (firebaseReady && fbAuth && !fbAuth.currentUser) {
+        try {
+          await signInAnonymously(fbAuth);
+        } catch (err) {}
+      }
+      state.cloudConnected = !!(firebaseReady && fbAuth?.currentUser);
+      updateUserIdentityUI();
+      renderCollaboratorsAccessList();
+      triggerSmartSave();
+      showToast(`Identidad conectada: ${state.userEmail}`, 'success');
+    };
+
+    window.handleGoogleSignIn = async function() {
+      if (!firebaseReady || !fbAuth) {
+        showToast('Usa el formulario superior con tu correo electrónico', 'info');
+        return;
+      }
+      try {
+        const provider = new GoogleAuthProvider();
+        const res = await signInWithPopup(fbAuth, provider);
+        if (res.user?.email) {
+          state.userEmail = res.user.email.toLowerCase();
+          state.userName = res.user.displayName || state.userEmail.split('@')[0];
+          try { localStorage.setItem('logos_trama_user_name', state.userName); localStorage.setItem('logos_trama_user_email', state.userEmail); } catch (e) {}
+          state.cloudConnected = true;
+          updateUserIdentityUI();
+          subscribeToFirestoreWritings();
+          showToast(`Conectado con Google: ${state.userEmail}`, 'success');
+        }
+      } catch (err) {
+        showToast('Usa el formulario superior con tu correo para colaborar al instante', 'info');
+      }
+    };
+
+    window.inviteCollaboratorByEmail = function(e) {
+      e.preventDefault();
+      const docObj = getActiveDoc();
+      if (!docObj) return;
+      const input = document.getElementById('inviteEmailInput');
+      const email = input.value.trim().toLowerCase();
+      if (!email.includes('@')) return;
+
+      if (!Array.isArray(docObj.collaboratorEmails)) docObj.collaboratorEmails = [];
+      if (!docObj.collaboratorEmails.includes(email)) {
+        docObj.collaboratorEmails.push(email);
+        input.value = '';
+        renderCollaboratorsAccessList();
+        renderPresenceBar();
+        triggerSmartSave();
+        showToast(`Invitación enviada a ${email}`, 'success');
+      }
+    };
+
+    window.removeCollaboratorAccess = function(email) {
+      const docObj = getActiveDoc();
+      if (!docObj) return;
+      docObj.collaboratorEmails = (docObj.collaboratorEmails || []).filter(c => c !== email);
+      renderCollaboratorsAccessList();
+      renderPresenceBar();
+      triggerSmartSave();
+    };
+
+    function renderCollaboratorsAccessList() {
+      const docObj = getActiveDoc();
+      if (!docObj) return;
+      const list = document.getElementById('collaboratorsListContainer');
+      const collabs = docObj.collaboratorEmails || [];
+
+      let html = `
+        <div class="flex items-center justify-between p-2 rounded-xl bg-canvas border border-editorial text-xs">
+          <span class="font-mono truncate">${escapeHtml(docObj.ownerEmail)}</span>
+          <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-soft text-amber-accent">Propietario</span>
+        </div>
+      `;
+      collabs.forEach(em => {
+        html += `
+          <div class="flex items-center justify-between p-2 rounded-xl bg-canvas border border-editorial text-xs">
+            <span class="font-mono truncate">${escapeHtml(em)}</span>
+            <button type="button" onclick="removeCollaboratorAccess('${escapeHtml(em)}')" class="text-ink-muted hover:text-rose-500">
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        `;
+      });
+      list.innerHTML = html;
+      lucide.createIcons();
+    }
+
+    window.copyWorkspaceLink = function() {
+      const docObj = getActiveDoc();
+      const url = `${window.location.origin}${window.location.pathname}#doc=${docObj?.id || ''}`;
+      const ta = document.createElement('textarea');
+      ta.value = url;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Enlace del manuscrito copiado', 'success');
+    };
+
+    // ------------------------------------------------------------------------
+    // 15. 3-STEP GUIDED TOUR ("Recorrido guiado de 3 pasos")
+    // ------------------------------------------------------------------------
+    const TOUR_STEPS = [
+      {
+        title: '1. Fija tu Rumbo y Estructura Viva',
+        desc: 'En el panel izquierdo puedes arrastrar capítulos, filtrarlos por #etiquetas temáticas y enfocarte en una sección o ver el manuscrito completo. En la pestaña Rumbo defines la tesis central y tus hitos.',
+        targetId: 'outlinePanelTourTarget'
+      },
+      {
+        title: '2. Subraya para Debatir y Conectar',
+        desc: 'Selecciona cualquier frase dentro del texto para desplegar el menú contextual: añade notas marginales vinculadas, crea Bloques de Diálogo Socrático (Tesis vs Antítesis) o consulta al Mentor IA.',
+        targetId: 'editorScrollContainer'
+      },
+      {
+        title: '3. Mapa Conceptual, Versiones y Nube',
+        desc: 'Alterna al Mapa Conceptual para conectar ideas con flechas etiquetadas, audita cambios con el Comparador Diff y colabora por correo electrónico con guardado local instantáneo.',
+        targetId: 'viewModeSwitcher'
+      }
+    ];
+
+    window.startGuidedTour = function(stepIndex = 0) {
+      state.tourStep = stepIndex;
+      document.getElementById('guidedTourModal').classList.remove('hidden');
+      renderTourStep();
+    };
+
+    window.stepGuidedTour = function(delta) {
+      const next = state.tourStep + delta;
+      if (next >= TOUR_STEPS.length) {
+        closeGuidedTour();
+        return;
+      }
+      state.tourStep = Math.max(0, next);
+      renderTourStep();
+    };
+
+    function renderTourStep() {
+      document.querySelectorAll('.tour-highlight').forEach(el => el.classList.remove('tour-highlight'));
+      const step = TOUR_STEPS[state.tourStep];
+      document.getElementById('tourStepBadge').textContent = `Paso ${state.tourStep + 1} de ${TOUR_STEPS.length}`;
+      document.getElementById('tourStepTitle').textContent = step.title;
+      document.getElementById('tourStepDesc').textContent = step.desc;
+      document.getElementById('tourPrevBtn').style.visibility = state.tourStep === 0 ? 'hidden' : 'visible';
+      document.getElementById('tourNextBtn').textContent = state.tourStep === TOUR_STEPS.length - 1 ? '¡Empezar a escribir!' : 'Siguiente';
+
+      const target = document.getElementById(step.targetId);
+      if (target) target.classList.add('tour-highlight');
+    }
+
+    window.closeGuidedTour = function() {
+      document.querySelectorAll('.tour-highlight').forEach(el => el.classList.remove('tour-highlight'));
+      document.getElementById('guidedTourModal').classList.add('hidden');
+    };
+
+    // ------------------------------------------------------------------------
+    // 16. THEME, ZEN MODE, DRAWERS & DIALOGS
+    // ------------------------------------------------------------------------
+    function syncThemeDOM() {
+      const icon = document.getElementById('themeIcon');
+      const isDark = state.theme !== 'light';
+      document.body.classList.toggle('theme-dark', isDark);
+      document.body.classList.toggle('theme-light', !isDark);
+      document.documentElement.classList.toggle('dark', isDark);
+      if (icon) {
+        icon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+        delete icon.dataset.renderedIcon;
+      }
+      lucide.createIcons();
+    }
+
+    window.toggleTheme = function() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem('logos_trama_theme_mode', state.theme); } catch (e) {}
+      syncThemeDOM();
+      showToast(state.theme === 'dark' ? 'Tema: Noche Azul (Oscuro)' : 'Tema: Claridad Azul (Claro)', 'info');
+    };
+
+    window.toggleZenMode = function() {
+      state.zenMode = !state.zenMode;
+      document.body.classList.toggle('zen-mode', state.zenMode);
+      if (state.zenMode) closeMobileDrawers();
+    };
+
+    window.toggleMobileDrawer = function(side) {
+      const left = document.getElementById('leftSidebar');
+      const right = document.getElementById('rightSidebar');
+      const backdrop = document.getElementById('mobileDrawerBackdrop');
+      if (side === 'left') {
+        right.classList.add('translate-x-full');
+        left.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        left.classList.add('-translate-x-full');
+        right.classList.remove('translate-x-full');
+        backdrop.classList.remove('hidden');
+      }
+    };
+
+    window.closeMobileDrawers = function() {
+      document.getElementById('leftSidebar').classList.add('-translate-x-full');
+      document.getElementById('rightSidebar').classList.add('translate-x-full');
+      document.getElementById('mobileDrawerBackdrop').classList.add('hidden');
+    };
+
+    window.closeModal = function(id) {
+      document.getElementById(id).classList.add('hidden');
+    };
+
+    function openConfirmDialog(title, msg, onConfirm) {
+      document.getElementById('confirmDialogTitle').textContent = title;
+      document.getElementById('confirmDialogMsg').textContent = msg;
+      document.getElementById('confirmDialogActionBtn').onclick = () => {
+        closeModal('confirmDialogModal');
+        onConfirm();
+      };
+      document.getElementById('confirmDialogModal').classList.remove('hidden');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (state.zenMode) toggleZenMode();
+        closeGuidedTour();
+        closeModal('templateModal');
+        closeModal('diffComparatorModal');
+        closeModal('collabModal');
+        closeModal('confirmDialogModal');
+        closeModal('installAppModal');
+        closeModal('freeCloudModal');
+      }
+    });
+
+    
+    window.state = state;
+    window.autoResizeTextarea = autoResizeTextarea;
+    window.renderPresenceBar = renderPresenceBar;
+    window.handleNodeClickForConnection = handleNodeClickForConnection;
+    window.renderConceptMap = renderConceptMap;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      setupPwaManifestAndServiceWorker();
+      syncThemeDOM();
+      updateUserIdentityUI();
+      bootApplication();
+    });
+  </script>
+</body>
+</html>

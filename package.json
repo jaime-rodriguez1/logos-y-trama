@@ -1,0 +1,17 @@
+{
+  "name": "logos-y-trama",
+  "version": "1.0.0",
+  "description": "Logos & Trama — Estudio colaborativo de reflexión filosófica, psicológica y narrativa con interfaz Noche Azul (negro con azul), mapa conceptual, diálogo socrático y colaboración por correo electrónico.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node -e \"import('fs').then(fs => { fs.mkdirSync('dist', { recursive: true }); fs.copyFileSync('index.html', 'dist/index.html'); })\"",
+    "start": "node server/index.js",
+    "dev": "npm run build && node --watch server/index.js",
+    "preview": "npm run build && npm start"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "ws": "^8.18.0"
+  }
+}
