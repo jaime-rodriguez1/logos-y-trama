@@ -834,14 +834,17 @@
         <!-- TAB 5: MENTOR IA -->
         <section id="rtab-mentor" class="rtab-panel hidden space-y-4">
           <div class="p-3.5 rounded-2xl bg-elevated border border-editorial shadow-editorial space-y-2.5">
-            <div class="flex items-center gap-2">
-              <div class="w-7 h-7 rounded-lg bg-amber-soft text-amber-accent flex items-center justify-center">
-                <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <div class="w-7 h-7 rounded-lg bg-amber-soft text-amber-accent flex items-center justify-center shrink-0">
+                  <i data-lucide="sparkles" class="w-4 h-4"></i>
+                </div>
+                <div class="min-w-0">
+                  <h3 class="text-xs font-bold text-ink truncate">Mentor Socrático &amp; Narrativo</h3>
+                  <p class="text-[11px] text-ink-muted truncate">Consulta cualquier tema o analiza tu texto</p>
+                </div>
               </div>
-              <div>
-                <h3 class="text-xs font-bold text-ink">Mentor Socrático &amp; Narrativo</h3>
-                <p class="text-[11px] text-ink-muted">Diálogo intelectual sobre tu escrito</p>
-              </div>
+              <span id="mentorQuotaBadge" class="px-2 py-0.5 rounded-full bg-teal-soft text-teal-accent font-mono text-[10px] shrink-0" title="Límite diario para mantener la IA 100 % gratuita">120/120 gratis</span>
             </div>
 
             <div id="mentorPassageFocusBox" class="hidden p-2.5 rounded-xl bg-amber-soft border-l-2 border-blue-500 text-[11px] font-serif italic text-ink-secondary">
@@ -877,11 +880,24 @@
                 </div>
               </button>
             </div>
+
+            <form onsubmit="submitFreeMentorQuestion(event)" class="pt-2 border-t border-editorial space-y-2">
+              <label for="mentorFreeQuestionInput" class="block text-[10px] font-bold uppercase tracking-wider text-ink-muted">
+                Pregunta libre sobre cualquier tema
+              </label>
+              <div class="flex gap-1.5">
+                <input type="text" id="mentorFreeQuestionInput" placeholder="Pregúntame cualquier cosa..." autocomplete="off"
+                  class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-input border border-editorial text-xs text-ink placeholder:text-ink-muted focus:outline-none focus:border-blue-500" />
+                <button type="submit" id="mentorFreeSendBtn" class="px-3 py-2 rounded-xl bg-amber-accent text-white text-xs font-semibold hover:opacity-95 transition shrink-0">
+                  Consultar
+                </button>
+              </div>
+            </form>
           </div>
 
           <div id="mentorLoadingIndicator" class="hidden p-4 rounded-2xl bg-elevated border border-editorial text-center space-y-2">
             <div class="inline-block w-5 h-5 border-2 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
-            <p class="text-xs font-medium text-ink">El Mentor está examinando tus ideas...</p>
+            <p class="text-xs font-medium text-ink">El Mentor IA está pensando tu respuesta...</p>
           </div>
 
           <div id="mentorOutputList" class="space-y-3"></div>
@@ -1559,7 +1575,12 @@
       connectNodesMode: false,
       connectSourceNodeId: null,
       tourStep: 0,
-      unsubscribeFirestore: null
+      unsubscribeFirestore: null,
+      mentorHistory: [],
+      aiDailyLimit: 120,
+      aiRemaining: 120,
+      aiEnabled: true,
+      pendingHashDocId: null
     };
 
     // ------------------------------------------------------------------------
@@ -1784,8 +1805,31 @@
       }
     }
 
-    // Immediate IndexedDB write (<5ms) + 1.5s Debounced Batch Sync to Firestore
-    function triggerSmartSave() {
+    function sanitizeForFirestore(docObj) {
+      return JSON.parse(JSON.stringify(docObj));
+    }
+
+    async function flushCloudSaveNow(targetDoc = null) {
+      const docObj = targetDoc || getActiveDoc();
+      if (!docObj) return false;
+      if (firebaseReady && fbDb && fbAuth?.currentUser && navigator.onLine) {
+        try {
+          const ref = doc(fbDb, 'artifacts', appId, 'public', 'data', 'writings_v2', docObj.id);
+          await setDoc(ref, sanitizeForFirestore(docObj), { merge: true });
+          updateSyncTrafficLight('cloud_saved');
+          return true;
+        } catch (err) {
+          console.warn("Error en sincronización en la nube:", err);
+          updateSyncTrafficLight('local');
+          return false;
+        }
+      }
+      updateSyncTrafficLight('local');
+      return false;
+    }
+
+    // Immediate IndexedDB write (<5ms) + 900ms Debounced Batch Sync to Firestore
+    function triggerSmartSave(immediateCloud = false) {
       const docObj = getActiveDoc();
       if (!docObj) return;
 
@@ -1797,30 +1841,86 @@
       saveDocToIndexedDB(docObj);
       updateSyncTrafficLight('syncing');
 
-      // 2. 1.5-second debounced cloud batch sync
+      // 2. Cloud sync to Firebase Firestore
       clearTimeout(state.batchTimer);
-      state.batchTimer = setTimeout(async () => {
-        if (firebaseReady && fbDb && fbAuth?.currentUser && navigator.onLine) {
-          try {
-            const ref = doc(fbDb, 'artifacts', appId, 'public', 'data', 'writings_v2', docObj.id);
-            await setDoc(ref, docObj, { merge: true });
-            updateSyncTrafficLight('cloud_saved');
-          } catch (err) {
-            console.warn("Error en sincronización en lote:", err);
-            updateSyncTrafficLight('local');
-          }
+      if (immediateCloud) {
+        flushCloudSaveNow(docObj);
+        return;
+      }
+      state.batchTimer = setTimeout(() => {
+        flushCloudSaveNow(docObj);
+      }, 900);
+    }
+
+    async function loadServerRuntimeConfig() {
+      try {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 3500);
+        const res = await fetch('/api/config', { cache: 'no-store', signal: ctrl.signal });
+        clearTimeout(timer);
+        if (!res.ok) return null;
+        return await res.json();
+      } catch {
+        return null;
+      }
+    }
+
+    function updateMentorQuotaBadge() {
+      const badge = document.getElementById('mentorQuotaBadge');
+      if (!badge) return;
+      const limit = state.aiDailyLimit || 120;
+      const todayKey = new Date().toISOString().slice(0, 10);
+      try {
+        const stored = JSON.parse(localStorage.getItem('logos_trama_ai_quota') || 'null');
+        if (stored && stored.day === todayKey && typeof stored.remaining === 'number') {
+          state.aiRemaining = Math.min(stored.remaining, limit);
         } else {
-          updateSyncTrafficLight('local');
+          state.aiRemaining = limit;
         }
-      }, 1500);
+      } catch {
+        state.aiRemaining = limit;
+      }
+      badge.textContent = `${state.aiRemaining}/${limit} gratis`;
+    }
+
+    function saveMentorQuotaLocal(remaining, limit) {
+      const todayKey = new Date().toISOString().slice(0, 10);
+      if (typeof limit === 'number') state.aiDailyLimit = limit;
+      if (typeof remaining === 'number') state.aiRemaining = remaining;
+      try {
+        localStorage.setItem('logos_trama_ai_quota', JSON.stringify({
+          day: todayKey,
+          remaining: state.aiRemaining,
+          limit: state.aiDailyLimit
+        }));
+      } catch {}
+      const badge = document.getElementById('mentorQuotaBadge');
+      if (badge) badge.textContent = `${state.aiRemaining}/${state.aiDailyLimit} gratis`;
     }
 
     // ------------------------------------------------------------------------
-    // 6. INITIALIZATION, LOCAL-FIRST BOOT & OPTIONAL CLOUD SYNC
+    // 6. INITIALIZATION, LOCAL-FIRST BOOT & AUTOMATIC CLOUD SYNC
     // ------------------------------------------------------------------------
     async function bootApplication() {
-      if (firebaseConfig) { await initFirebaseFromConfig(firebaseConfig); }
-      // Load local documents from IndexedDB immediately (zero latency, no login wall)
+      const hashMatch = window.location.hash.match(/doc=([^&]+)/);
+      state.pendingHashDocId = hashMatch ? decodeURIComponent(hashMatch[1]) : null;
+
+      // 1. Load runtime config from Vercel (/api/config) for automatic Firebase & Free AI
+      const runtimeCfg = await loadServerRuntimeConfig();
+      if (runtimeCfg) {
+        if (typeof runtimeCfg.dailyLimit === 'number') state.aiDailyLimit = runtimeCfg.dailyLimit;
+        state.aiEnabled = Boolean(runtimeCfg.aiEnabled);
+        if (!firebaseConfig && runtimeCfg.firebaseConfig) {
+          firebaseConfig = runtimeCfg.firebaseConfig;
+        }
+      }
+      updateMentorQuotaBadge();
+
+      if (firebaseConfig) {
+        await initFirebaseFromConfig(firebaseConfig);
+      }
+
+      // 2. Load local documents from IndexedDB immediately (zero latency, no login wall)
       let localDocs = await loadAllDocsFromIndexedDB();
       if (localDocs.length === 0) {
         const sample = createPreloadedExampleDocument(state.userEmail, state.userName);
@@ -1830,22 +1930,26 @@
 
       state.documents = localDocs.sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0));
       renderDocumentSelector();
-      const hashMatch = window.location.hash.match(/doc=([^&]+)/);
-      const targetId = hashMatch && state.documents.some(d => d.id === hashMatch[1]) ? hashMatch[1] : state.documents[0].id;
+      const targetId = state.pendingHashDocId && state.documents.some(d => d.id === state.pendingHashDocId)
+        ? state.pendingHashDocId
+        : state.documents[0].id;
       selectDocument(targetId);
       updateSyncTrafficLight('local');
 
-      // Listen for online/offline browser transitions
+      // 3. Flush unsaved edits when tab hides or network returns
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') flushCloudSaveNow();
+      });
       window.addEventListener('online', () => {
-        triggerSmartSave();
-        showToast('Conexión restaurada. Sincronizando cambios locales...', 'success');
+        triggerSmartSave(true);
+        showToast('Conexión restaurada. Sincronizando cambios en la nube...', 'success');
       });
       window.addEventListener('offline', () => {
         updateSyncTrafficLight('local');
         showToast('Sin conexión: tus cambios siguen guardándose localmente.', 'amber');
       });
 
-      // Automatically connect Firebase Auth if environment provides custom token or existing session
+      // 4. Automatically connect Firebase Auth & start live Firestore sync
       if (firebaseReady && fbAuth) {
         onAuthStateChanged(fbAuth, (user) => {
           if (user) {
@@ -1853,6 +1957,10 @@
             if (user.email) {
               state.userEmail = user.email.toLowerCase();
               state.userName = user.displayName || user.email.split('@')[0];
+              try {
+                localStorage.setItem('logos_trama_user_name', state.userName);
+                localStorage.setItem('logos_trama_user_email', state.userEmail);
+              } catch {}
             }
             updateUserIdentityUI();
             subscribeToFirestoreWritings();
@@ -1860,9 +1968,11 @@
         });
 
         if (initialAuthToken && !fbAuth.currentUser) {
-          try {
-            await signInWithCustomToken(fbAuth, initialAuthToken);
-          } catch (e) {}
+          try { await signInWithCustomToken(fbAuth, initialAuthToken); } catch (e) {}
+        } else if (!fbAuth.currentUser) {
+          try { await signInAnonymously(fbAuth); } catch (e) {
+            console.warn('Activa Authentication > Anonymous en Firebase para autoguardado sin login:', e);
+          }
         }
       }
     }
@@ -1874,31 +1984,53 @@
       const colRef = collection(fbDb, 'artifacts', appId, 'public', 'data', 'writings_v2');
       state.unsubscribeFirestore = onSnapshot(colRef, async (snapshot) => {
         const email = state.userEmail.toLowerCase();
+        let shouldSwitchToHashDoc = false;
+
         snapshot.forEach((snap) => {
           const remoteDoc = { id: snap.id, ...snap.data() };
-          const hasAccess = (remoteDoc.ownerEmail || '').toLowerCase() === email ||
-            (Array.isArray(remoteDoc.collaboratorEmails) && remoteDoc.collaboratorEmails.some(c => c.toLowerCase() === email));
+          const ownerMatches = (remoteDoc.ownerEmail || '').toLowerCase() === email;
+          const collabMatches = Array.isArray(remoteDoc.collaboratorEmails) &&
+            remoteDoc.collaboratorEmails.some(c => String(c || '').toLowerCase() === email);
+          const hasAccess = ownerMatches || collabMatches;
 
           if (hasAccess) {
             const localIdx = state.documents.findIndex(d => d.id === remoteDoc.id);
             if (localIdx === -1) {
-              state.documents.push(remoteDoc);
+              state.documents.unshift(remoteDoc);
               saveDocToIndexedDB(remoteDoc);
+              if (state.pendingHashDocId && remoteDoc.id === state.pendingHashDocId) {
+                shouldSwitchToHashDoc = true;
+              }
             } else {
               const localDoc = state.documents[localIdx];
-              const isRecentlyTyped = (Date.now() - state.lastLocalEditTs) < 2000;
-              if (!isRecentlyTyped && new Date(remoteDoc.updatedAt || 0) > new Date(localDoc.updatedAt || 0)) {
+              const remoteIsNewer = new Date(remoteDoc.updatedAt || 0).getTime() > new Date(localDoc.updatedAt || 0).getTime();
+              const fromCollaborator = remoteDoc.updatedBy && remoteDoc.updatedBy.toLowerCase() !== email;
+              const isActivelyTypingRightNow = (Date.now() - state.lastLocalEditTs) < 850;
+
+              if (remoteIsNewer && (!isActivelyTypingRightNow || fromCollaborator)) {
                 state.documents[localIdx] = remoteDoc;
                 saveDocToIndexedDB(remoteDoc);
                 if (remoteDoc.id === state.activeDocId) {
+                  const scroller = document.getElementById('editorScrollContainer');
+                  const prevScroll = scroller ? scroller.scrollTop : 0;
                   renderAllWorkspacePanels();
+                  if (scroller) scroller.scrollTop = prevScroll;
+                  if (fromCollaborator) {
+                    showToast(`Sincronizado en vivo con ${remoteDoc.updatedBy}`, 'info');
+                  }
                 }
               }
             }
           }
         });
 
+        state.documents.sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0));
         renderDocumentSelector();
+        if (shouldSwitchToHashDoc && state.pendingHashDocId) {
+          const targetId = state.pendingHashDocId;
+          state.pendingHashDocId = null;
+          selectDocument(targetId);
+        }
         updateSyncTrafficLight('cloud_saved');
       }, (err) => {
         console.warn("Firestore snapshot notice:", err);
@@ -3319,68 +3451,102 @@
       document.getElementById('mentorPassageFocusBox').classList.add('hidden');
     };
 
-    window.runMentorAI = async function(mode) {
+    window.submitFreeMentorQuestion = function(e) {
+      e.preventDefault();
+      const input = document.getElementById('mentorFreeQuestionInput');
+      if (!input) return;
+      const question = input.value.trim();
+      if (!question) return;
+      input.value = '';
+      runMentorAI('chat', question);
+    };
+
+    window.runMentorAI = async function(mode, customQuestion = '') {
       const docObj = getActiveDoc();
       if (!docObj) return;
 
       const loader = document.getElementById('mentorLoadingIndicator');
       const outputList = document.getElementById('mentorOutputList');
+      const sendBtn = document.getElementById('mentorFreeSendBtn');
       loader.classList.remove('hidden');
+      if (sendBtn) sendBtn.disabled = true;
 
-      const focusPassage = state.mentorSelectedPassage || getFullPlainTextFromDoc(docObj).slice(0, 2200);
+      const focusPassage = state.mentorSelectedPassage || getFullPlainTextFromDoc(docObj).slice(0, 2600);
       const modeNames = {
         socratic: 'Preguntas Socráticas',
         psychology: 'Profundidad Psicológica',
-        next_step: 'Sugerir Siguiente Paso'
+        next_step: 'Sugerir Siguiente Paso',
+        chat: 'Consulta Libre IA'
       };
 
-      const systemInstruction = `Eres un Mentor Filosófico, Psicológico y Narrativo en el estudio "Logos & Trama". Responde en español culto, empático y incisivo. Usa viñetas breves.`;
-      const prompt = `Obra: "${docObj.title}" (${docObj.category}). Tesis: "${docObj.rumbo?.tesis || ''}".
-Modo solicitado: ${modeNames[mode]}.
-Texto/Pasaje a analizar:
-"${focusPassage}"
-
-Ofrece 3 reflexiones o preguntas concretas y profundas.`;
-
       let responseText = '';
+      let providerLabel = '';
+      let isNotice = false;
+
       try {
-        const apiKey = ""; // Runtime-injected key
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
-        const res = await fetch(url, {
+        const res = await fetch('/api/mentor', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            systemInstruction: { parts: [{ text: systemInstruction }] }
+            mode,
+            question: customQuestion,
+            docTitle: docObj.title || '',
+            docCategory: docObj.category || 'Filosofía',
+            docThesis: docObj.rumbo?.tesis || '',
+            focusPassage,
+            history: state.mentorHistory || [],
+            userEmail: state.userEmail || ''
           })
         });
-        if (!res.ok) throw new Error('API fallback');
-        const data = await res.json();
-        responseText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-        if (!responseText) throw new Error('Empty AI text');
+
+        const data = await res.json().catch(() => ({}));
+        if (typeof data.remaining === 'number' || typeof data.limit === 'number') {
+          saveMentorQuotaLocal(data.remaining, data.limit);
+        }
+
+        if (!res.ok) {
+          isNotice = true;
+          responseText = data.error || 'No se pudo obtener respuesta del Mentor IA en este momento.';
+        } else {
+          responseText = data.text || '';
+          providerLabel = data.provider ? `${data.provider}` : 'IA Gratis';
+          if (!responseText) throw new Error('Respuesta vacía');
+          const userTurn = customQuestion || `(${modeNames[mode]}) Analiza mi pasaje actual.`;
+          state.mentorHistory.push({ role: 'user', content: userTurn.slice(0, 600) });
+          state.mentorHistory.push({ role: 'assistant', content: responseText.slice(0, 1000) });
+          if (state.mentorHistory.length > 8) state.mentorHistory = state.mentorHistory.slice(-8);
+        }
       } catch (err) {
-        // Graceful offline/local intellectual heuristic fallback
-        const fallbacks = {
-          socratic: `1. ¿Qué supuesto implícito sostiene tu afirmación central si invirtiéramos completamente la premisa?\n2. ¿De qué manera la experiencia concreta contradice o matiza la abstracción que propones aquí?\n3. Si un interlocutor escéptico leyera este pasaje, ¿cuál sería su objeción más honesta?`,
-          psychology: `1. ¿Qué emoción subyacente o mecanismo de defensa opera bajo la superficie de este fragmento?\n2. Observa la tensión entre lo que el sujeto declara querer y lo que realmente evita afrontar.\n3. ¿Qué transformación interna necesita ocurrir antes de pasar al siguiente movimiento del texto?`,
-          next_step: `1. Introduce un contrapunto o Bloque de Diálogo Socrático que ponga a prueba la tesis actual.\n2. Ancla la reflexión con una escena concreta o una cita de tus Influencias registradas.\n3. Revisa la transición hacia el siguiente hito de tu hoja de ruta en la pestaña Rumbo.`
-        };
-        responseText = fallbacks[mode];
+        isNotice = true;
+        responseText = 'No se detectó el servidor de IA (/api/mentor). Al desplegar en Vercel con tu clave gratuita GROQ_API_KEY o GEMINI_API_KEY, podrás consultar cualquier tema en tiempo real sin costo.';
       }
 
       loader.classList.add('hidden');
+      if (sendBtn) sendBtn.disabled = false;
+
       const cardId = uid('ai');
+      const questionBanner = customQuestion
+        ? `<div class="p-2 rounded-xl bg-input border border-editorial text-[11px] text-ink-secondary"><span class="font-semibold text-teal-accent">Tú:</span> ${escapeHtml(customQuestion)}</div>`
+        : '';
+      const badgeHtml = providerLabel
+        ? `<span class="px-1.5 py-0.5 rounded bg-teal-soft text-teal-accent font-mono text-[9px]">${escapeHtml(providerLabel)}</span>`
+        : '';
+
       outputList.insertAdjacentHTML('afterbegin', `
-        <div id="${cardId}" class="p-3.5 rounded-2xl bg-elevated border border-blue-500/40 shadow-editorial space-y-2.5">
-          <div class="flex items-center justify-between text-[11px]">
-            <span class="font-bold text-amber-accent uppercase tracking-wider">${modeNames[mode]}</span>
-            <button type="button" onclick="document.getElementById('${cardId}').remove()" class="text-ink-muted hover:text-ink"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+        <div id="${cardId}" class="p-3.5 rounded-2xl bg-elevated border ${isNotice ? 'border-sky-500/40' : 'border-blue-500/40'} shadow-editorial space-y-2.5">
+          <div class="flex items-center justify-between gap-2 text-[11px]">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="font-bold text-amber-accent uppercase tracking-wider truncate">${modeNames[mode] || 'Mentor IA'}</span>
+              ${badgeHtml}
+            </div>
+            <button type="button" onclick="document.getElementById('${cardId}').remove()" class="text-ink-muted hover:text-ink shrink-0"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
           </div>
-          <p class="text-xs text-ink leading-relaxed whitespace-pre-line">${escapeHtml(responseText)}</p>
-          <button type="button" onclick="saveMentorCardAsNote('${cardId}', '${modeNames[mode]}')"
+          ${questionBanner}
+          <p class="mentor-response-text text-xs text-ink leading-relaxed whitespace-pre-line">${escapeHtml(responseText)}</p>
+          ${!isNotice ? `<button type="button" onclick="saveMentorCardAsNote('${cardId}', '${modeNames[mode] || 'Mentor IA'}')"
             class="w-full py-1.5 px-2.5 rounded-lg bg-amber-soft text-amber-accent text-[11px] font-semibold hover:opacity-90 transition">
             Guardar en Notas Marginales
-          </button>
+          </button>` : ''}
         </div>
       `);
       lucide.createIcons();
@@ -3390,7 +3556,9 @@ Ofrece 3 reflexiones o preguntas concretas y profundas.`;
       const card = document.getElementById(cardId);
       const docObj = getActiveDoc();
       if (!card || !docObj) return;
-      const text = card.querySelector('p').innerText.trim();
+      const textEl = card.querySelector('.mentor-response-text') || card.querySelector('p');
+      const text = (textEl?.innerText || '').trim();
+      if (!text) return;
       if (!Array.isArray(docObj.notas)) docObj.notas = [];
       docObj.notas.unshift({
         id: uid('nota'),
@@ -3401,7 +3569,7 @@ Ofrece 3 reflexiones o preguntas concretas y profundas.`;
         fecha: new Date().toISOString()
       });
       renderMarginalNotes();
-      triggerSmartSave();
+      triggerSmartSave(true);
       showToast('Sugerencia guardada en Notas', 'success');
     };
 
@@ -3447,9 +3615,17 @@ Ofrece 3 reflexiones o preguntas concretas y profundas.`;
 
     window.handleQuickIdentitySubmit = async function(e) {
       e.preventDefault();
+      const prevEmail = state.userEmail;
       state.userName = document.getElementById('collabUserNameInput').value.trim();
       state.userEmail = document.getElementById('collabUserEmailInput').value.trim().toLowerCase();
       try { localStorage.setItem('logos_trama_user_name', state.userName); localStorage.setItem('logos_trama_user_email', state.userEmail); } catch (e) {}
+
+      // Claim ownership of local draft if it still had the placeholder email
+      const activeDoc = getActiveDoc();
+      if (activeDoc && (activeDoc.ownerEmail === 'autor.local@estudio.org' || activeDoc.ownerEmail === prevEmail)) {
+        activeDoc.ownerEmail = state.userEmail;
+        activeDoc.ownerName = state.userName;
+      }
 
       if (firebaseReady && fbAuth && !fbAuth.currentUser) {
         try {
@@ -3459,8 +3635,11 @@ Ofrece 3 reflexiones o preguntas concretas y profundas.`;
       state.cloudConnected = !!(firebaseReady && fbAuth?.currentUser);
       updateUserIdentityUI();
       renderCollaboratorsAccessList();
-      triggerSmartSave();
-      showToast(`Identidad conectada: ${state.userEmail}`, 'success');
+      if (state.cloudConnected) {
+        subscribeToFirestoreWritings();
+      }
+      triggerSmartSave(true);
+      showToast(`Identidad conectada y sincronizada: ${state.userEmail}`, 'success');
     };
 
     window.handleGoogleSignIn = async function() {
@@ -3472,12 +3651,20 @@ Ofrece 3 reflexiones o preguntas concretas y profundas.`;
         const provider = new GoogleAuthProvider();
         const res = await signInWithPopup(fbAuth, provider);
         if (res.user?.email) {
+          const prevEmail = state.userEmail;
           state.userEmail = res.user.email.toLowerCase();
           state.userName = res.user.displayName || state.userEmail.split('@')[0];
           try { localStorage.setItem('logos_trama_user_name', state.userName); localStorage.setItem('logos_trama_user_email', state.userEmail); } catch (e) {}
+          const activeDoc = getActiveDoc();
+          if (activeDoc && (activeDoc.ownerEmail === 'autor.local@estudio.org' || activeDoc.ownerEmail === prevEmail)) {
+            activeDoc.ownerEmail = state.userEmail;
+            activeDoc.ownerName = state.userName;
+          }
           state.cloudConnected = true;
           updateUserIdentityUI();
+          renderCollaboratorsAccessList();
           subscribeToFirestoreWritings();
+          triggerSmartSave(true);
           showToast(`Conectado con Google: ${state.userEmail}`, 'success');
         }
       } catch (err) {
@@ -3499,8 +3686,8 @@ Ofrece 3 reflexiones o preguntas concretas y profundas.`;
         input.value = '';
         renderCollaboratorsAccessList();
         renderPresenceBar();
-        triggerSmartSave();
-        showToast(`Invitación enviada a ${email}`, 'success');
+        triggerSmartSave(true);
+        showToast(`Acceso compartido en vivo con ${email}`, 'success');
       }
     };
 
@@ -3510,7 +3697,7 @@ Ofrece 3 reflexiones o preguntas concretas y profundas.`;
       docObj.collaboratorEmails = (docObj.collaboratorEmails || []).filter(c => c !== email);
       renderCollaboratorsAccessList();
       renderPresenceBar();
-      triggerSmartSave();
+      triggerSmartSave(true);
     };
 
     function renderCollaboratorsAccessList() {

@@ -1,34 +1,35 @@
 # Logos & Trama — Estudio Colaborativo de Reflexión, Psicología y Narrativa
 
-Aplicación web colaborativa diseñada para escribir y editar **reflexiones de filosofía y psicología** así como **historias y narrativa literaria**, conservando la estructura editorial completa de **Logos & Trama** con la interfaz oscura **Noche Azul** (`#090D16` / `#0E1422` / `#3B82F6` / `#38BDF8`) y modo alternativo **Claridad Azul**.
+Aplicación web colaborativa en línea con interfaz oscura **Noche Azul** (`#090D16` / `#0E1422` / `#3B82F6` / `#38BDF8`), diseñada para escribir y editar **reflexiones de filosofía y psicología** e **historias narrativas**, con **autoguardado en línea en Firebase**, **colaboración en tiempo real por correo electrónico** y **Mentor IA real 100 % gratuito** desplegable en **Vercel**.
 
-## Estructura y funcionalidades
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fjaime-rodriguez1%2Flogos-y-trama)
 
-- **Cabecera Global de Control**:
-  - Indicador de sincronización en vivo (*Guardado local instantáneo* en IndexedDB + *Nube en vivo* opcional con Firebase).
-  - Selector central **Editor** / **Mapa Conceptual**.
-  - Barra de **Presencia y Colaboración por Correo** (con acceso rápido por nombre y correo o inicio de sesión con Google).
-  - Configuración de **Nube**, instalación **PWA** (*Instalar App*), **Recorrido Guiado** de 3 pasos (`?`), selector de tema (*Noche Azul* / *Claridad Azul*) y **Modo Zen**.
-- **Panel Izquierdo — Esquema Vivo**:
-  - Creación de documentos con 4 plantillas (*Ensayo Filosófico*, *Reflexión Psicológica*, *Historia / Relato* y *Lienzo en Blanco*).
-  - Capítulos reordenables mediante arrastrar y soltar (*drag & drop*), vista por *Capítulo activo* o *Manuscrito completo*, y filtro cruzado por `#etiquetas`.
-- **Espacio Central — Editor Literario & Mapa Conceptual**:
-  - Editor enriquecido en tipografía *Lora*, bloques de **Diálogo Socrático** (*Tesis / Hipótesis* vs *Antítesis / Interpretación Psicológica*), menú flotante contextual al subrayar pasajes y barra inferior de métricas (*Ritmo de frases*, *Riqueza léxica* y *Distribución de capítulos*).
-  - **Mapa Conceptual** interactivo con nodos arrastrables, conexiones etiquetadas en SVG y conversión directa de cualquier nodo en capítulo.
-- **Panel Derecho — Brújula Creativa (5 pestañas)**:
-  - **Rumbo**: tesis o premisa central, tono del escrito e hitos con estado (*Pendiente*, *En curso*, *Completado*).
-  - **Notas**: notas marginales categorizadas y vinculadas a citas seleccionadas del texto.
-  - **Influencias**: biblioteca de referentes filosóficos, psicológicos y literarios con inserción directa de citas.
-  - **Versiones y Guardado**: instantáneas de versión, **Comparador visual Diff** y exportación en `.md`, `.html`, `.txt`, `.json` (respaldo re-importable) e impresión / PDF.
-  - **Mentor IA**: asistencia contextual (* Cuestionar Socrático*, *Psicología*, * Expandir Trama*, *Síntesis*).
+## Despliegue 100 % gratuito en Vercel (3 pasos)
 
-## Uso y despliegue
+1. **Importar en Vercel**:
+   - Entra a [vercel.com/new](https://vercel.com/new) con tu cuenta de GitHub y selecciona `jaime-rodriguez1/logos-y-trama`.
+   - Vercel detectará automáticamente [vercel.json](vercel.json) (`npm run build` → `dist/` + funciones serverless en `api/`).
+2. **Activar la IA real 100 % gratuita** (sin tarjeta de crédito):
+   - Crea una clave gratuita en [console.groq.com/keys](https://console.groq.com/keys) (**Groq Free Tier**, hasta 14,400 consultas/día) y/o en [aistudio.google.com/app/apikey](https://aistudio.google.com/app/apikey) (**Google Gemini Free Tier**).
+   - En Vercel → **Settings → Environment Variables**, agrega:
+     - `GROQ_API_KEY` = tu clave de Groq (recomendada)
+     - `GEMINI_API_KEY` = tu clave de Gemini (opcional, funciona como respaldo automático)
+     - `AI_DAILY_LIMIT_PER_USER` = `120` (opcional; delimita el uso para permanecer siempre gratis)
+3. **Activar autoguardado en línea y colaboración en vivo (Firebase Spark — Gratis)**:
+   - En [console.firebase.google.com](https://console.firebase.google.com), crea un proyecto gratuito (Plan Spark).
+   - Habilita **Authentication → Sign-in method → Anonymous** (y opcionalmente **Google**).
+   - Habilita **Firestore Database** en modo producción o prueba y configura las reglas para la colección `artifacts/{appId}/public/data/writings_v2/{docId}` permitiendo lectura/escritura a usuarios autenticados (`request.auth != null`).
+   - En Vercel → **Settings → Environment Variables**, agrega `FIREBASE_CONFIG_JSON` con el objeto JSON de tu app web de Firebase (o las variables individuales de [.env.example](.env.example)), y haz **Redeploy**.
 
-- **Despliegue estático (Netlify / GitHub Pages)**: publica directamente [index.html](index.html) en la raíz o la carpeta `dist/` tras ejecutar `npm run build`.
-- **Ejecución local con servidor Node**:
+## Cómo colaborar con el mismo contenido entre dos correos
 
-```bash
-npm install
-npm run build
-npm start
-```
+1. Ambos usuarios abren la URL de Vercel y hacen clic en **Colaborar por Correo** (arriba a la derecha) para conectar su nombre y correo electrónico (o iniciar sesión con Google).
+2. El propietario agrega el correo del coautor en **Invitar colaborador por correo** y comparte el enlace del documento.
+3. Cada cambio en títulos, capítulos, diálogos socráticos, rumbo, notas, influencias, mapa conceptual o instantáneas se **autoguarda en Firebase** y se **sincroniza en vivo** para que ambos correos vean y editen exactamente el mismo contenido.
+
+## Estructura del proyecto
+
+- [index.html](index.html) — aplicación completa **Logos & Trama** (*Noche Azul* / *Claridad Azul*).
+- [api/mentor.js](api/mentor.js) — función serverless de Vercel para el **Mentor IA** (consultas libres sobre cualquier tema + modos socrático/psicológico/narrativo + guardrails de cuota gratuita).
+- [api/config.js](api/config.js) — función serverless de Vercel que entrega de forma segura la configuración pública de Firebase y los límites gratuitos de IA.
+- [vercel.json](vercel.json) — configuración de despliegue para Vercel.
