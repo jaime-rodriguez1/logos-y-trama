@@ -152,11 +152,47 @@ function buildMessages({ mode, question, docTitle, docCategory, docThesis, focus
   };
 }
 
+let cachedDiscoveredModels = null;
+
+async function discoverGeminiModels(apiKey) {
+  if (Array.isArray(cachedDiscoveredModels) && cachedDiscoveredModels.length > 0) {
+    return cachedDiscoveredModels;
+  }
+  try {
+    const resp = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`
+    );
+    if (!resp.ok) return [];
+    const data = await resp.json();
+    const candidates = (data.models || [])
+      .filter(
+        (m) =>
+          Array.isArray(m.supportedGenerationMethods) &&
+          m.supportedGenerationMethods.includes('generateContent') &&
+          /gemini/i.test(m.name || '') &&
+          !/embedding|imagen|veo|tts|audio|robotics|computer-use/i.test(m.name || '')
+      )
+      .map((m) => String(m.name).replace(/^models\//, ''));
+
+    // Prefer flash models first (fastest & most generous free tier)
+    const flashFirst = [
+      ...candidates.filter((n) => /flash/i.test(n)),
+      ...candidates.filter((n) => !/flash/i.test(n)),
+    ];
+    cachedDiscoveredModels = flashFirst.slice(0, 6);
+    return cachedDiscoveredModels;
+  } catch {
+    return [];
+  }
+}
+
 async function callGemini(systemPrompt, geminiPrompt) {
   const apiKey = (process.env.GEMINI_API_KEY || '').trim().replace(/^["']|["']$/g, '');
   if (!apiKey) return { text: null, error: 'Falta GEMINI_API_KEY en Vercel' };
 
-  const models = ['gemini-2.5-flash', 'gemini-2.5-flash-lite'];
+  const baseModels = ['gemini-flash-latest', 'gemini-flash-lite-latest'];
+  const discovered = await discoverGeminiModels(apiKey);
+  const models = [...new Set([...baseModels, ...discovered])];
   let lastError = '';
 
   for (const model of models) {
@@ -188,10 +224,10 @@ async function callGemini(systemPrompt, geminiPrompt) {
 
       const errBody = await resp.text().catch(() => '');
       lastError = `Gemini ${resp.status} (${model}): ${errBody.slice(0, 140)}`;
-      if (resp.status === 400 || resp.status === 401 || resp.status === 403) {
+      if (resp.status === 401 || resp.status === 403) {
         return {
           text: null,
-          error: `Clave GEMINI_API_KEY rechazada por Google (${resp.status}). Verifica que sea una clave gratuita de Google AI Studio (empieza con AIza...)`,
+          error: `Clave GEMINI_API_KEY rechazada por Google (${resp.status}). Verifica que sea una clave gratuita de Google AI Studio.`,
         };
       }
     } catch (e) {
