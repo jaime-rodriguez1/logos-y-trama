@@ -42,8 +42,7 @@ export default function handler(req, res) {
   }
 
   const firebaseConfig = readFirebaseConfigFromEnv();
-  const hasGroq = Boolean(process.env.GROQ_API_KEY || process.env.LOGOS_Y_TRAMA);
-  const hasGemini = Boolean(process.env.GEMINI_API_KEY);
+  const hasGemini = Boolean((process.env.GEMINI_API_KEY || '').trim().replace(/^["']|["']$/g, ''));
   const dailyLimit = Math.min(
     Math.max(Number(process.env.AI_DAILY_LIMIT_PER_USER) || 120, 10),
     300
@@ -52,11 +51,8 @@ export default function handler(req, res) {
   return res.status(200).json({
     firebaseConfig,
     firebaseConfigured: Boolean(firebaseConfig),
-    aiEnabled: hasGroq || hasGemini,
-    aiProviders: [
-      ...(hasGroq ? ['Groq Free (Llama 3.3 / 3.1)'] : []),
-      ...(hasGemini ? ['Google Gemini Free (2.5 Flash)'] : []),
-    ],
+    aiEnabled: hasGemini,
+    aiProviders: hasGemini ? ['Google Gemini Free (2.5 Flash)'] : [],
     dailyLimit,
   });
 }

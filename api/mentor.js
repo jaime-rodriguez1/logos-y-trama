@@ -152,55 +152,9 @@ function buildMessages({ mode, question, docTitle, docCategory, docThesis, focus
   };
 }
 
-async function callGroq(messages) {
-  const apiKey = (process.env.GROQ_API_KEY || process.env.LOGOS_Y_TRAMA || '').trim();
-  if (!apiKey) return { text: null, error: 'Groq sin clave' };
-
-  const models = ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant'];
-  let lastError = '';
-
-  for (const model of models) {
-    try {
-      const resp = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${apiKey}`,
-        },
-        body: JSON.stringify({
-          model,
-          messages,
-          temperature: 0.72,
-          max_tokens: MAX_OUTPUT_TOKENS,
-        }),
-      });
-
-      if (resp.ok) {
-        const data = await resp.json();
-        const text = data?.choices?.[0]?.message?.content?.trim();
-        if (text) {
-          return { text, provider: 'Groq Free', model };
-        }
-        lastError = `Groq (${model}) sin texto`;
-        continue;
-      }
-
-      const errBody = await resp.text().catch(() => '');
-      lastError = `Groq ${resp.status} (${model}): ${errBody.slice(0, 120)}`;
-      if (resp.status === 401 || resp.status === 403) {
-        return { text: null, error: 'Clave de Groq inválida (401/403)' };
-      }
-    } catch (e) {
-      lastError = `Groq red (${model}): ${e.message}`;
-    }
-  }
-
-  return { text: null, error: lastError };
-}
-
 async function callGemini(systemPrompt, geminiPrompt) {
-  const apiKey = (process.env.GEMINI_API_KEY || '').trim();
-  if (!apiKey) return { text: null, error: 'Gemini sin clave' };
+  const apiKey = (process.env.GEMINI_API_KEY || '').trim().replace(/^["']|["']$/g, '');
+  if (!apiKey) return { text: null, error: 'Falta GEMINI_API_KEY en Vercel' };
 
   const models = ['gemini-2.5-flash', 'gemini-2.5-flash-lite'];
   let lastError = '';
@@ -216,7 +170,7 @@ async function callGemini(systemPrompt, geminiPrompt) {
           contents: [{ role: 'user', parts: [{ text: geminiPrompt }] }],
           generationConfig: {
             temperature: 0.72,
-            maxOutputTokens: MAX_OUTPUT_TOKENS,
+            maxOutputTokens: 1500,
           },
         }),
       });
@@ -233,9 +187,12 @@ async function callGemini(systemPrompt, geminiPrompt) {
       }
 
       const errBody = await resp.text().catch(() => '');
-      lastError = `Gemini ${resp.status} (${model}): ${errBody.slice(0, 120)}`;
+      lastError = `Gemini ${resp.status} (${model}): ${errBody.slice(0, 140)}`;
       if (resp.status === 400 || resp.status === 401 || resp.status === 403) {
-        return { text: null, error: `Clave o solicitud de Gemini rechazada (${resp.status})` };
+        return {
+          text: null,
+          error: `Clave GEMINI_API_KEY rechazada por Google (${resp.status}). Verifica que sea una clave gratuita de Google AI Studio (empieza con AIza...)`,
+        };
       }
     } catch (e) {
       lastError = `Gemini red (${model}): ${e.message}`;
@@ -253,12 +210,11 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Método no permitido' });
   }
 
-  const hasGroq = Boolean((process.env.GROQ_API_KEY || process.env.LOGOS_Y_TRAMA || '').trim());
-  const hasGemini = Boolean((process.env.GEMINI_API_KEY || '').trim());
-  if (!hasGroq && !hasGemini) {
+  const hasGemini = Boolean((process.env.GEMINI_API_KEY || '').trim().replace(/^["']|["']$/g, ''));
+  if (!hasGemini) {
     return res.status(503).json({
       error:
-        'Falta configurar una clave gratuita de IA en Vercel (LOGOS_Y_TRAMA / GROQ_API_KEY o GEMINI_API_KEY).',
+        'Falta configurar GEMINI_API_KEY en Vercel (es 100 % gratis en aistudio.google.com/app/apikey).',
       code: 'AI_NOT_CONFIGURED',
     });
   }
@@ -286,29 +242,15 @@ export default async function handler(req, res) {
       history: body.history,
     });
 
-    const errors = [];
-    let result = null;
-
-    if (hasGroq) {
-      const groqRes = await callGroq(built.messages);
-      if (groqRes.text) result = groqRes;
-      else if (groqRes.error) errors.push(groqRes.error);
-    }
-
-    if (!result && hasGemini) {
-      const geminiRes = await callGemini(built.systemPrompt, built.geminiPrompt);
-      if (geminiRes.text) result = geminiRes;
-      else if (geminiRes.error) errors.push(geminiRes.error);
-    }
-
-    if (!result) {
+    const geminiRes = await callGemini(built.systemPrompt, built.geminiPrompt);
+    if (!geminiRes.text) {
       const entry = usageState.byKey.get(clientKey);
       if (entry && entry.dayCount > 0) entry.dayCount -= 1;
       if (usageState.globalCount > 0) usageState.globalCount -= 1;
 
-      console.error('Mentor IA falló en todos los proveedores:', errors.join(' | '));
+      console.error('Mentor IA Gemini error:', geminiRes.error);
       return res.status(502).json({
-        error: `No se pudo obtener respuesta de los proveedores gratuitos (${errors.join(' · ')}). Intenta nuevamente en unos segundos.`,
+        error: `${geminiRes.error || 'No se pudo obtener respuesta de Gemini'}.`,
         code: 'PROVIDER_ERROR',
         remaining: Math.min(DEFAULT_DAILY_LIMIT_PER_USER, quota.remaining + 1),
         limit: quota.limit,
@@ -316,9 +258,9 @@ export default async function handler(req, res) {
     }
 
     return res.status(200).json({
-      text: result.text,
-      provider: result.provider,
-      model: result.model,
+      text: geminiRes.text,
+      provider: geminiRes.provider,
+      model: geminiRes.model,
       remaining: quota.remaining,
       limit: quota.limit,
     });
