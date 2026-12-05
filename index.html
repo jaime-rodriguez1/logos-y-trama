@@ -1785,23 +1785,33 @@
     // ------------------------------------------------------------------------
     // 5. SAVE STATUS TRAFFIC LIGHT & 1.5s DEBOUNCED BATCH SYNC ENGINE
     // ------------------------------------------------------------------------
+    function isUserSignedInForCloud() {
+      const email = String(state.userEmail || '').trim().toLowerCase();
+      if (!email || email === 'autor.local@estudio.org' || !email.includes('@')) return false;
+      const hasExplicitFlag = localStorage.getItem('logos_trama_cloud_signed_in') === '1';
+      const hasGoogleAuth = Boolean(fbAuth?.currentUser && !fbAuth.currentUser.isAnonymous);
+      return hasExplicitFlag || hasGoogleAuth;
+    }
+
     function updateSyncTrafficLight(mode) {
       const pill = document.getElementById('syncTrafficLight');
       const dot = document.getElementById('syncTrafficDot');
       const label = document.getElementById('syncTrafficLabel');
 
-      if (mode === 'syncing') {
+      if (mode === 'syncing' && isUserSignedInForCloud() && state.cloudConnected) {
         pill.className = 'inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-amber-soft text-amber-accent border border-editorial transition-all';
         dot.className = 'w-2 h-2 rounded-full bg-blue-500 animate-pulse';
         label.textContent = 'Sincronizando...';
-      } else if (mode === 'cloud_saved' && state.cloudConnected && navigator.onLine) {
+      } else if (mode === 'cloud_saved' && isUserSignedInForCloud() && state.cloudConnected && navigator.onLine) {
         pill.className = 'inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-editorial transition-all';
         dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
         label.textContent = 'Guardado en la nube';
       } else {
         pill.className = 'inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-teal-soft text-teal-accent border border-editorial transition-all';
         dot.className = 'w-2 h-2 rounded-full bg-sky-400';
-        label.textContent = navigator.onLine ? 'Guardado local (Modo local)' : 'Guardado local (Sin red)';
+        label.textContent = !navigator.onLine
+          ? 'Guardado local (Sin red)'
+          : (firebaseReady && !isUserSignedInForCloud() ? 'Guardado local (Inicia sesión para nube)' : 'Guardado local (Modo local)');
       }
     }
 
@@ -1812,6 +1822,11 @@
     async function flushCloudSaveNow(targetDoc = null) {
       const docObj = targetDoc || getActiveDoc();
       if (!docObj) return false;
+      // Do not consume Firebase Firestore reads/writes until the user explicitly signs in
+      if (!isUserSignedInForCloud()) {
+        updateSyncTrafficLight('local');
+        return false;
+      }
       if (firebaseReady && fbDb && fbAuth?.currentUser && navigator.onLine) {
         try {
           const ref = doc(fbDb, 'artifacts', appId, 'public', 'data', 'writings_v2', docObj.id);
@@ -1828,7 +1843,7 @@
       return false;
     }
 
-    // Immediate IndexedDB write (<5ms) + 900ms Debounced Batch Sync to Firestore
+    // Immediate IndexedDB write (<5ms) + 900ms Debounced Batch Sync to Firestore (only when signed in)
     function triggerSmartSave(immediateCloud = false) {
       const docObj = getActiveDoc();
       if (!docObj) return;
@@ -1839,9 +1854,15 @@
 
       // 1. Instant local-first persistence in IndexedDB
       saveDocToIndexedDB(docObj);
+
+      if (!isUserSignedInForCloud()) {
+        updateSyncTrafficLight('local');
+        return;
+      }
+
       updateSyncTrafficLight('syncing');
 
-      // 2. Cloud sync to Firebase Firestore
+      // 2. Cloud sync to Firebase Firestore (only for signed-in users)
       clearTimeout(state.batchTimer);
       if (immediateCloud) {
         flushCloudSaveNow(docObj);
@@ -1899,13 +1920,13 @@
     }
 
     // ------------------------------------------------------------------------
-    // 6. INITIALIZATION, LOCAL-FIRST BOOT & AUTOMATIC CLOUD SYNC
+    // 6. INITIALIZATION, LOCAL-FIRST BOOT & SIGN-IN-GATED CLOUD SYNC
     // ------------------------------------------------------------------------
     async function bootApplication() {
       const hashMatch = window.location.hash.match(/doc=([^&]+)/);
       state.pendingHashDocId = hashMatch ? decodeURIComponent(hashMatch[1]) : null;
 
-      // 1. Load runtime config from Vercel (/api/config) for automatic Firebase & Free AI
+      // 1. Load runtime config from Vercel (/api/config) for Firebase & Free AI
       const runtimeCfg = await loadServerRuntimeConfig();
       if (runtimeCfg) {
         if (typeof runtimeCfg.dailyLimit === 'number') state.aiDailyLimit = runtimeCfg.dailyLimit;
@@ -1936,43 +1957,48 @@
       selectDocument(targetId);
       updateSyncTrafficLight('local');
 
-      // 3. Flush unsaved edits when tab hides or network returns
+      // 3. Flush unsaved edits when tab hides or network returns (only if signed in)
       document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'hidden') flushCloudSaveNow();
+        if (document.visibilityState === 'hidden' && isUserSignedInForCloud()) flushCloudSaveNow();
       });
       window.addEventListener('online', () => {
-        triggerSmartSave(true);
-        showToast('Conexión restaurada. Sincronizando cambios en la nube...', 'success');
+        if (isUserSignedInForCloud()) {
+          triggerSmartSave(true);
+          showToast('Conexión restaurada. Sincronizando cambios en la nube...', 'success');
+        }
       });
       window.addEventListener('offline', () => {
         updateSyncTrafficLight('local');
         showToast('Sin conexión: tus cambios siguen guardándose localmente.', 'amber');
       });
 
-      // 4. Automatically connect Firebase Auth & start live Firestore sync
+      // 4. Only connect Firebase cloud sync if user has already signed in
       if (firebaseReady && fbAuth) {
         onAuthStateChanged(fbAuth, (user) => {
-          if (user) {
+          if (user && user.email) {
+            state.userEmail = user.email.toLowerCase();
+            state.userName = user.displayName || user.email.split('@')[0];
+            try {
+              localStorage.setItem('logos_trama_user_name', state.userName);
+              localStorage.setItem('logos_trama_user_email', state.userEmail);
+              localStorage.setItem('logos_trama_cloud_signed_in', '1');
+            } catch {}
+          }
+          if (user && isUserSignedInForCloud()) {
             state.cloudConnected = true;
-            if (user.email) {
-              state.userEmail = user.email.toLowerCase();
-              state.userName = user.displayName || user.email.split('@')[0];
-              try {
-                localStorage.setItem('logos_trama_user_name', state.userName);
-                localStorage.setItem('logos_trama_user_email', state.userEmail);
-              } catch {}
-            }
             updateUserIdentityUI();
             subscribeToFirestoreWritings();
+          } else {
+            state.cloudConnected = false;
+            updateUserIdentityUI();
+            updateSyncTrafficLight('local');
           }
         });
 
         if (initialAuthToken && !fbAuth.currentUser) {
           try { await signInWithCustomToken(fbAuth, initialAuthToken); } catch (e) {}
-        } else if (!fbAuth.currentUser) {
-          try { await signInAnonymously(fbAuth); } catch (e) {
-            console.warn('Activa Authentication > Anonymous en Firebase para autoguardado sin login:', e);
-          }
+        } else if (isUserSignedInForCloud() && !fbAuth.currentUser) {
+          try { await signInAnonymously(fbAuth); } catch (e) {}
         }
       }
     }
@@ -3618,7 +3644,15 @@
       const prevEmail = state.userEmail;
       state.userName = document.getElementById('collabUserNameInput').value.trim();
       state.userEmail = document.getElementById('collabUserEmailInput').value.trim().toLowerCase();
-      try { localStorage.setItem('logos_trama_user_name', state.userName); localStorage.setItem('logos_trama_user_email', state.userEmail); } catch (e) {}
+      if (!state.userEmail || state.userEmail === 'autor.local@estudio.org' || !state.userEmail.includes('@')) {
+        showToast('Ingresa tu correo electrónico real para activar el guardado en la nube', 'amber');
+        return;
+      }
+      try {
+        localStorage.setItem('logos_trama_user_name', state.userName);
+        localStorage.setItem('logos_trama_user_email', state.userEmail);
+        localStorage.setItem('logos_trama_cloud_signed_in', '1');
+      } catch (e) {}
 
       // Claim ownership of local draft if it still had the placeholder email
       const activeDoc = getActiveDoc();
@@ -3639,7 +3673,7 @@
         subscribeToFirestoreWritings();
       }
       triggerSmartSave(true);
-      showToast(`Identidad conectada y sincronizada: ${state.userEmail}`, 'success');
+      showToast(`Sesión iniciada y autoguardado en la nube activado: ${state.userEmail}`, 'success');
     };
 
     window.handleGoogleSignIn = async function() {
@@ -3654,7 +3688,11 @@
           const prevEmail = state.userEmail;
           state.userEmail = res.user.email.toLowerCase();
           state.userName = res.user.displayName || state.userEmail.split('@')[0];
-          try { localStorage.setItem('logos_trama_user_name', state.userName); localStorage.setItem('logos_trama_user_email', state.userEmail); } catch (e) {}
+          try {
+            localStorage.setItem('logos_trama_user_name', state.userName);
+            localStorage.setItem('logos_trama_user_email', state.userEmail);
+            localStorage.setItem('logos_trama_cloud_signed_in', '1');
+          } catch (e) {}
           const activeDoc = getActiveDoc();
           if (activeDoc && (activeDoc.ownerEmail === 'autor.local@estudio.org' || activeDoc.ownerEmail === prevEmail)) {
             activeDoc.ownerEmail = state.userEmail;
@@ -3665,7 +3703,7 @@
           renderCollaboratorsAccessList();
           subscribeToFirestoreWritings();
           triggerSmartSave(true);
-          showToast(`Conectado con Google: ${state.userEmail}`, 'success');
+          showToast(`Conectado con Google y nube activada: ${state.userEmail}`, 'success');
         }
       } catch (err) {
         showToast('Usa el formulario superior con tu correo para colaborar al instante', 'info');
