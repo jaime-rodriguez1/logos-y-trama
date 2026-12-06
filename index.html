@@ -468,6 +468,22 @@
             <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
           </button>
         </div>
+
+        <!-- Guardado en la Nube: Personal vs Cooperativos -->
+        <div id="cloudSpacesSidebar" class="p-2.5 rounded-xl bg-input/80 border border-editorial space-y-2">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-teal-accent flex items-center gap-1">
+              <i data-lucide="cloud" class="w-3 h-3"></i>
+              <span>Guardado en la Nube</span>
+            </span>
+            <button type="button" onclick="openCollabModal()" class="text-[10px] font-semibold text-amber-accent hover:underline">
+              Cuenta / + Coop
+            </button>
+          </div>
+          <div id="cloudSpacesSidebarBody" class="space-y-2 max-h-40 overflow-y-auto pr-0.5">
+            <!-- Rendered dynamically: Personal Cloud + Cooperative Cloud projects -->
+          </div>
+        </div>
       </div>
 
       <!-- Draggable Live Outline ("Esquema vivo arrastrable") -->
@@ -989,34 +1005,39 @@
   </div>
 
   <!-- ========================================================================
-       MODAL 3: COLABORACIÓN POR CORREO Y CUENTA CLOUD (FIREBASE)
+       MODAL 3: CUENTA, ESPACIOS EN LA NUBE Y PROYECTOS COOPERATIVOS
        ======================================================================== -->
   <div id="collabModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm hidden">
     <div class="bg-elevated border border-editorial rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden">
       <div class="px-6 py-4 border-b border-editorial flex items-center justify-between">
         <div>
-          <h3 class="font-bold text-base text-ink">Colaboración por Correo y Nube</h3>
-          <p class="text-xs text-ink-muted">Identifícate con tu correo o invita coautores a editar este escrito</p>
+          <h3 class="font-bold text-base text-ink">Cuenta y Guardado en la Nube</h3>
+          <p class="text-xs text-ink-muted">Tu correo es la clave única de tu espacio personal y tus proyectos cooperativos</p>
         </div>
         <button type="button" onclick="closeModal('collabModal')" class="p-2 rounded-xl hover-editorial text-ink-muted">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
 
-      <div class="p-6 space-y-5 max-h-[82vh] overflow-y-auto">
-        <!-- Identity / Sign-in Box -->
+      <div class="p-5 space-y-4 max-h-[84vh] overflow-y-auto">
+        <!-- 1. Sign-in / Account Box (Email as Cloud Space Key + Direct Google Login) -->
         <div class="p-4 rounded-2xl bg-sidebar border border-editorial space-y-3">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-ink">Tu Identidad de Autor</span>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-ink">Iniciar Sesión (Espacio Personal en la Nube)</span>
             <span id="cloudAuthBadge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-teal-soft text-teal-accent">Modo Local Activo</span>
           </div>
 
           <form onsubmit="handleQuickIdentitySubmit(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <input type="text" id="collabUserNameInput" required placeholder="Tu nombre o seudónimo" class="px-3 py-2 rounded-xl bg-input border border-editorial text-xs text-ink focus:outline-none" />
-            <input type="email" id="collabUserEmailInput" required placeholder="tu.correo@ejemplo.com" class="px-3 py-2 rounded-xl bg-input border border-editorial text-xs text-ink focus:outline-none" />
-            <button type="submit" class="sm:col-span-2 py-2 px-3 rounded-xl bg-teal-accent text-white text-xs font-semibold hover:opacity-95 transition">
-              Conectar Correo y Sincronizar en la Nube
-            </button>
+            <input type="text" id="collabUserNameInput" required placeholder="Tu nombre o seudónimo" class="px-3 py-2 rounded-xl bg-input border border-editorial text-xs text-ink focus:outline-none focus:border-blue-500" />
+            <input type="email" id="collabUserEmailInput" required placeholder="tu.correo@ejemplo.com" class="px-3 py-2 rounded-xl bg-input border border-editorial text-xs text-ink focus:outline-none focus:border-blue-500" />
+            <div class="sm:col-span-2 flex gap-2">
+              <button type="submit" class="flex-1 py-2 px-3 rounded-xl bg-teal-accent text-white text-xs font-semibold hover:opacity-95 transition">
+                Entrar con mi Correo a la Nube
+              </button>
+              <button type="button" id="btnSignOutCloud" onclick="handleSignOutCloud()" class="hidden py-2 px-3 rounded-xl bg-input border border-editorial hover:text-rose-400 text-xs font-semibold text-ink-secondary transition">
+                Salir
+              </button>
+            </div>
           </form>
 
           <button type="button" onclick="handleGoogleSignIn()" class="w-full py-2 px-3 rounded-xl bg-input border border-editorial hover-editorial text-xs font-semibold text-ink transition flex items-center justify-center gap-2">
@@ -1030,26 +1051,55 @@
           </button>
         </div>
 
-        <!-- Invite Co-Authors by Email -->
-        <form onsubmit="inviteCollaboratorByEmail(event)" class="space-y-2">
-          <label class="block text-xs font-semibold text-ink">Invitar coautores por correo electrónico</label>
+        <!-- 2. Guardado en la Nube: Cambiar entre Personal y Cooperativos -->
+        <div class="p-4 rounded-2xl bg-sidebar border border-editorial space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-ink flex items-center gap-1.5">
+              <i data-lucide="cloud" class="w-3.5 h-3.5 text-teal-accent"></i>
+              <span>Guardado en la Nube (Cambiar Proyecto)</span>
+            </span>
+            <button type="button" onclick="createPersonalCloudProject()" class="text-[11px] font-semibold text-teal-accent hover:underline">
+              + Nuevo Personal
+            </button>
+          </div>
+          <div id="modalCloudSpacesList" class="space-y-2.5 max-h-48 overflow-y-auto">
+            <!-- Rendered dynamically: Personal + Cooperative cloud spaces -->
+          </div>
+        </div>
+
+        <!-- 3. Crear Nuevo Proyecto Cooperativo (Espacio Independiente de 2 Correos) -->
+        <form onsubmit="createCooperativeProject(event)" class="p-4 rounded-2xl bg-sidebar border border-editorial space-y-2.5">
+          <div>
+            <span class="block text-xs font-bold text-ink">Crear Proyecto Cooperativo en la Nube</span>
+            <p class="text-[11px] text-ink-muted">Crea un espacio compartido independiente para ambos correos sin afectar tu proyecto personal.</p>
+          </div>
+          <input type="text" id="coopProjectTitleInput" required placeholder="Título del proyecto cooperativo..." class="w-full px-3 py-2 rounded-xl bg-input border border-editorial text-xs text-ink focus:outline-none focus:border-blue-500" />
           <div class="flex gap-2">
-            <input type="email" id="inviteEmailInput" required placeholder="coautor@ejemplo.com" class="flex-1 px-3 py-2 rounded-xl bg-input border border-editorial text-xs text-ink focus:outline-none" />
-            <button type="submit" class="px-4 py-2 rounded-xl bg-amber-accent text-white text-xs font-semibold hover:opacity-95 transition">
-              Invitar
+            <input type="email" id="coopPartnerEmailInput" required placeholder="correo.del.coautor@ejemplo.com" class="flex-1 px-3 py-2 rounded-xl bg-input border border-editorial text-xs text-ink focus:outline-none focus:border-blue-500" />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-amber-accent text-white text-xs font-semibold hover:opacity-95 transition shrink-0">
+              Crear Coop
             </button>
           </div>
         </form>
 
-        <!-- Collaborators Access List -->
-        <div class="space-y-2">
-          <h4 class="text-[11px] font-bold uppercase tracking-wider text-ink-muted">Personas con acceso a este manuscrito</h4>
+        <!-- 4. Accesos del Proyecto Actual + Invitar Otro Coautor -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h4 class="text-[11px] font-bold uppercase tracking-wider text-ink-muted">Accesos del proyecto abierto</h4>
+            <span id="activeProjectSpaceTypeBadge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-soft text-amber-accent">Personal</span>
+          </div>
+          <form onsubmit="inviteCollaboratorByEmail(event)" class="flex gap-2">
+            <input type="email" id="inviteEmailInput" required placeholder="Añadir correo coautor a este proyecto..." class="flex-1 px-3 py-2 rounded-xl bg-input border border-editorial text-xs text-ink focus:outline-none" />
+            <button type="submit" class="px-3.5 py-2 rounded-xl bg-input border border-editorial hover-editorial text-xs font-semibold text-ink transition">
+              Invitar
+            </button>
+          </form>
           <div id="collaboratorsListContainer" class="space-y-1.5"></div>
         </div>
 
         <!-- Copy Workspace Link -->
         <div class="pt-3 border-t border-editorial flex items-center justify-between gap-2">
-          <span class="text-xs text-ink-secondary">Enlace directo al estudio</span>
+          <span class="text-xs text-ink-secondary">Enlace directo al proyecto actual</span>
           <button type="button" onclick="copyWorkspaceLink()" class="px-3 py-1.5 rounded-xl bg-input border border-editorial hover-editorial text-xs font-semibold text-ink flex items-center gap-1.5">
             <i data-lucide="link" class="w-3.5 h-3.5 text-amber-accent"></i>
             <span>Copiar Enlace</span>
@@ -1226,8 +1276,8 @@
       fbSdk = { ...appMod, ...authMod, ...fsMod };
       return fbSdk;
     }
-    let signInAnonymously, signInWithCustomToken, GoogleAuthProvider, signInWithPopup, onAuthStateChanged;
-    let doc, setDoc, deleteDoc, onSnapshot, collection;
+    let signInAnonymously, signInWithCustomToken, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged;
+    let doc, setDoc, deleteDoc, onSnapshot, collection, query, where;
 
     // ------------------------------------------------------------------------
     // 1. FIREBASE & INDEXEDDB CONFIGURATION
@@ -1258,8 +1308,13 @@
       if (!cfg || !cfg.apiKey || !cfg.projectId) return false;
       try {
         const sdk = await loadFirebaseSdk();
-        ({ signInAnonymously, signInWithCustomToken, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, doc, setDoc, deleteDoc, onSnapshot, collection } = sdk);
-        fbApp = sdk.initializeApp(cfg, 'logos_trama_app_' + Date.now());
+        ({
+          signInAnonymously, signInWithCustomToken, GoogleAuthProvider,
+          signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged,
+          doc, setDoc, deleteDoc, onSnapshot, collection, query, where
+        } = sdk);
+        const existingApps = sdk.getApps ? sdk.getApps() : [];
+        fbApp = existingApps.length > 0 ? existingApps[0] : sdk.initializeApp(cfg);
         fbAuth = sdk.getAuth(fbApp);
         fbDb = sdk.getFirestore(fbApp);
         firebaseReady = true;
@@ -1919,6 +1974,40 @@
       if (badge) badge.textContent = `${state.aiRemaining}/${state.aiDailyLimit} gratis`;
     }
 
+    function isCooperativeDoc(docObj) {
+      if (!docObj) return false;
+      const collabs = Array.isArray(docObj.collaboratorEmails) ? docObj.collaboratorEmails.filter(Boolean) : [];
+      return Boolean(docObj.isCooperative) || collabs.length > 0;
+    }
+
+    function stopFirestoreListeners() {
+      if (typeof state.unsubscribeFirestore === 'function') {
+        state.unsubscribeFirestore();
+        state.unsubscribeFirestore = null;
+      }
+    }
+
+    async function ensureFirebaseAuthSessionOnce() {
+      if (!firebaseReady || !fbAuth) return null;
+      if (typeof fbAuth.authStateReady === 'function') {
+        await fbAuth.authStateReady();
+      }
+      if (fbAuth.currentUser) return fbAuth.currentUser;
+      if (initialAuthToken) {
+        try {
+          const res = await signInWithCustomToken(fbAuth, initialAuthToken);
+          return res.user;
+        } catch (e) {}
+      }
+      try {
+        const res = await signInAnonymously(fbAuth);
+        return res.user;
+      } catch (e) {
+        console.warn('No se pudo activar la sesión de Firebase Auth:', e);
+        return null;
+      }
+    }
+
     // ------------------------------------------------------------------------
     // 6. INITIALIZATION, LOCAL-FIRST BOOT & SIGN-IN-GATED CLOUD SYNC
     // ------------------------------------------------------------------------
@@ -1945,6 +2034,8 @@
       let localDocs = await loadAllDocsFromIndexedDB();
       if (localDocs.length === 0) {
         const sample = createPreloadedExampleDocument(state.userEmail, state.userName);
+        sample.collaboratorEmails = [];
+        sample.isCooperative = false;
         localDocs = [sample];
         await saveDocToIndexedDB(sample);
       }
@@ -1972,8 +2063,27 @@
         showToast('Sin conexión: tus cambios siguen guardándose localmente.', 'amber');
       });
 
-      // 4. Only connect Firebase cloud sync if user has already signed in
+      // 4. Restore persisted Firebase session ONCE (never creating duplicate auth entries)
       if (firebaseReady && fbAuth) {
+        try {
+          if (typeof getRedirectResult === 'function') {
+            const redir = await getRedirectResult(fbAuth);
+            if (redir?.user?.email) {
+              state.userEmail = redir.user.email.toLowerCase();
+              state.userName = redir.user.displayName || state.userEmail.split('@')[0];
+              try {
+                localStorage.setItem('logos_trama_user_name', state.userName);
+                localStorage.setItem('logos_trama_user_email', state.userEmail);
+                localStorage.setItem('logos_trama_cloud_signed_in', '1');
+              } catch {}
+            }
+          }
+        } catch (e) {}
+
+        if (typeof fbAuth.authStateReady === 'function') {
+          await fbAuth.authStateReady();
+        }
+
         onAuthStateChanged(fbAuth, (user) => {
           if (user && user.email) {
             state.userEmail = user.email.toLowerCase();
@@ -1990,60 +2100,58 @@
             subscribeToFirestoreWritings();
           } else {
             state.cloudConnected = false;
+            stopFirestoreListeners();
             updateUserIdentityUI();
             updateSyncTrafficLight('local');
           }
         });
 
-        if (initialAuthToken && !fbAuth.currentUser) {
-          try { await signInWithCustomToken(fbAuth, initialAuthToken); } catch (e) {}
-        } else if (isUserSignedInForCloud() && !fbAuth.currentUser) {
-          try { await signInAnonymously(fbAuth); } catch (e) {}
+        // Only restore an anonymous auth token if the user ALREADY explicitly signed in with email
+        // and no persisted Firebase Auth session exists yet in this browser
+        if (isUserSignedInForCloud() && !fbAuth.currentUser) {
+          await ensureFirebaseAuthSessionOnce();
         }
       }
+      renderCloudSpacesUI();
     }
 
     function subscribeToFirestoreWritings() {
-      if (!firebaseReady || !fbDb || !fbAuth?.currentUser) return;
-      if (state.unsubscribeFirestore) state.unsubscribeFirestore();
+      if (!firebaseReady || !fbDb || !fbAuth?.currentUser || !isUserSignedInForCloud()) return;
+      stopFirestoreListeners();
 
+      const email = state.userEmail.toLowerCase();
       const colRef = collection(fbDb, 'artifacts', appId, 'public', 'data', 'writings_v2');
-      state.unsubscribeFirestore = onSnapshot(colRef, async (snapshot) => {
-        const email = state.userEmail.toLowerCase();
+
+      const handleSnapshot = (snapshot, isSharedListener) => {
         let shouldSwitchToHashDoc = false;
 
         snapshot.forEach((snap) => {
           const remoteDoc = { id: snap.id, ...snap.data() };
-          const ownerMatches = (remoteDoc.ownerEmail || '').toLowerCase() === email;
-          const collabMatches = Array.isArray(remoteDoc.collaboratorEmails) &&
-            remoteDoc.collaboratorEmails.some(c => String(c || '').toLowerCase() === email);
-          const hasAccess = ownerMatches || collabMatches;
+          const localIdx = state.documents.findIndex(d => d.id === remoteDoc.id);
+          if (localIdx === -1) {
+            state.documents.unshift(remoteDoc);
+            saveDocToIndexedDB(remoteDoc);
+            if (state.pendingHashDocId && remoteDoc.id === state.pendingHashDocId) {
+              shouldSwitchToHashDoc = true;
+            } else if (isSharedListener) {
+              showToast(`Proyecto cooperativo sincronizado: "${remoteDoc.title || 'Sin título'}"`, 'success');
+            }
+          } else {
+            const localDoc = state.documents[localIdx];
+            const remoteIsNewer = new Date(remoteDoc.updatedAt || 0).getTime() > new Date(localDoc.updatedAt || 0).getTime();
+            const fromCollaborator = remoteDoc.updatedBy && remoteDoc.updatedBy.toLowerCase() !== email;
+            const isActivelyTypingRightNow = (Date.now() - state.lastLocalEditTs) < 850;
 
-          if (hasAccess) {
-            const localIdx = state.documents.findIndex(d => d.id === remoteDoc.id);
-            if (localIdx === -1) {
-              state.documents.unshift(remoteDoc);
+            if (remoteIsNewer && (!isActivelyTypingRightNow || fromCollaborator)) {
+              state.documents[localIdx] = remoteDoc;
               saveDocToIndexedDB(remoteDoc);
-              if (state.pendingHashDocId && remoteDoc.id === state.pendingHashDocId) {
-                shouldSwitchToHashDoc = true;
-              }
-            } else {
-              const localDoc = state.documents[localIdx];
-              const remoteIsNewer = new Date(remoteDoc.updatedAt || 0).getTime() > new Date(localDoc.updatedAt || 0).getTime();
-              const fromCollaborator = remoteDoc.updatedBy && remoteDoc.updatedBy.toLowerCase() !== email;
-              const isActivelyTypingRightNow = (Date.now() - state.lastLocalEditTs) < 850;
-
-              if (remoteIsNewer && (!isActivelyTypingRightNow || fromCollaborator)) {
-                state.documents[localIdx] = remoteDoc;
-                saveDocToIndexedDB(remoteDoc);
-                if (remoteDoc.id === state.activeDocId) {
-                  const scroller = document.getElementById('editorScrollContainer');
-                  const prevScroll = scroller ? scroller.scrollTop : 0;
-                  renderAllWorkspacePanels();
-                  if (scroller) scroller.scrollTop = prevScroll;
-                  if (fromCollaborator) {
-                    showToast(`Sincronizado en vivo con ${remoteDoc.updatedBy}`, 'info');
-                  }
+              if (remoteDoc.id === state.activeDocId) {
+                const scroller = document.getElementById('editorScrollContainer');
+                const prevScroll = scroller ? scroller.scrollTop : 0;
+                renderAllWorkspacePanels();
+                if (scroller) scroller.scrollTop = prevScroll;
+                if (fromCollaborator) {
+                  showToast(`Actualizado en vivo por ${remoteDoc.updatedBy}`, 'info');
                 }
               }
             }
@@ -2052,25 +2160,125 @@
 
         state.documents.sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0));
         renderDocumentSelector();
+        renderCloudSpacesUI();
         if (shouldSwitchToHashDoc && state.pendingHashDocId) {
           const targetId = state.pendingHashDocId;
           state.pendingHashDocId = null;
           selectDocument(targetId);
         }
         updateSyncTrafficLight('cloud_saved');
-      }, (err) => {
-        console.warn("Firestore snapshot notice:", err);
-      });
+      };
+
+      // Two targeted single-field queries (zero composite index needed, zero reads of other users' data)
+      const qOwned = query(colRef, where('ownerEmail', '==', email));
+      const qShared = query(colRef, where('collaboratorEmails', 'array-contains', email));
+
+      const unsubOwned = onSnapshot(qOwned, (s) => handleSnapshot(s, false), (err) => console.warn('Firestore owned notice:', err));
+      const unsubShared = onSnapshot(qShared, (s) => handleSnapshot(s, true), (err) => console.warn('Firestore shared notice:', err));
+
+      state.unsubscribeFirestore = () => {
+        try { unsubOwned(); } catch {}
+        try { unsubShared(); } catch {}
+      };
     }
 
     // ------------------------------------------------------------------------
-    // 7. DOCUMENT SELECTION, CREATION & TEMPLATES
+    // 7. DOCUMENT SELECTION, CLOUD SPACES SWITCHER & TEMPLATES
     // ------------------------------------------------------------------------
+    function getScopedUserDocuments() {
+      if (!isUserSignedInForCloud()) return state.documents;
+      const email = state.userEmail.toLowerCase();
+      const matched = state.documents.filter(d => {
+        const owner = (d.ownerEmail || '').toLowerCase();
+        const collabs = Array.isArray(d.collaboratorEmails) ? d.collaboratorEmails.map(c => String(c || '').toLowerCase()) : [];
+        return owner === email || collabs.includes(email) || owner === 'autor.local@estudio.org';
+      });
+      return matched.length > 0 ? matched : state.documents;
+    }
+
+    function renderCloudSpacesUI() {
+      const sidebarBody = document.getElementById('cloudSpacesSidebarBody');
+      const modalBody = document.getElementById('modalCloudSpacesList');
+      const signedIn = isUserSignedInForCloud();
+      const email = state.userEmail.toLowerCase();
+
+      if (!signedIn) {
+        const guestHtml = `
+          <div class="p-2 rounded-lg bg-sidebar/60 border border-dashed border-editorial text-[11px] text-ink-muted space-y-1.5">
+            <p>Trabajando solo en local. Inicia sesión con tu correo para abrir tu <strong class="text-ink">Espacio Personal</strong> y tus <strong class="text-ink">Proyectos Cooperativos</strong> en la nube.</p>
+            <button type="button" onclick="openCollabModal()" class="w-full py-1.5 px-2 rounded-lg bg-teal-soft text-teal-accent font-semibold text-[11px] hover:opacity-90 transition">
+              Iniciar sesión en la Nube
+            </button>
+          </div>
+        `;
+        if (sidebarBody) sidebarBody.innerHTML = guestHtml;
+        if (modalBody) modalBody.innerHTML = `<p class="text-[11px] text-ink-muted">Inicia sesión arriba con tu correo o Google para ver y cambiar entre tu espacio personal y tus proyectos cooperativos en la nube.</p>`;
+        return;
+      }
+
+      const docs = getScopedUserDocuments();
+      const personalDocs = docs.filter(d => !isCooperativeDoc(d));
+      const coopDocs = docs.filter(d => isCooperativeDoc(d));
+
+      const renderItem = (d, isCoop) => {
+        const active = d.id === state.activeDocId;
+        const partners = [d.ownerEmail, ...(d.collaboratorEmails || [])]
+          .filter(Boolean)
+          .filter(e => e.toLowerCase() !== email);
+        const subtitle = isCoop
+          ? (partners.length ? `Con: ${partners.join(', ')}` : 'Espacio cooperativo')
+          : 'Espacio personal permanente';
+        return `
+          <button type="button" onclick="selectDocument('${d.id}'); closeModal('collabModal');"
+            class="w-full text-left px-2.5 py-1.5 rounded-lg border transition flex items-center justify-between gap-2 ${
+              active
+                ? (isCoop ? 'bg-amber-soft border-blue-500/60 text-ink' : 'bg-teal-soft border-sky-400/60 text-ink')
+                : 'bg-canvas/60 border-editorial hover-editorial text-ink-secondary'
+            }">
+            <div class="min-w-0">
+              <div class="text-[11px] font-semibold truncate text-ink">${escapeHtml(d.title || 'Sin título')}</div>
+              <div class="text-[9px] font-mono truncate text-ink-muted">${escapeHtml(subtitle)}</div>
+            </div>
+            <span class="shrink-0 text-[9px] font-mono px-1.5 py-0.5 rounded ${
+              isCoop ? 'bg-amber-soft text-amber-accent' : 'bg-teal-soft text-teal-accent'
+            }">${active ? 'Activo' : (isCoop ? 'Coop' : 'Personal')}</span>
+          </button>
+        `;
+      };
+
+      const fullHtml = `
+        <div class="space-y-1">
+          <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-ink-muted px-0.5">
+            <span>Mi Espacio Personal (${personalDocs.length})</span>
+            <button type="button" onclick="createPersonalCloudProject()" class="text-teal-accent hover:underline font-semibold normal-case">+ Personal</button>
+          </div>
+          ${personalDocs.length
+            ? personalDocs.map(d => renderItem(d, false)).join('')
+            : `<p class="text-[10px] text-ink-muted px-1 italic">Sin proyectos personales aún.</p>`}
+        </div>
+        <div class="space-y-1 pt-1.5 border-t border-editorial">
+          <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-ink-muted px-0.5">
+            <span>Proyectos Cooperativos (${coopDocs.length})</span>
+            <button type="button" onclick="openCollabModal()" class="text-amber-accent hover:underline font-semibold normal-case">+ Coop</button>
+          </div>
+          ${coopDocs.length
+            ? coopDocs.map(d => renderItem(d, true)).join('')
+            : `<p class="text-[10px] text-ink-muted px-1 italic">Ningún proyecto cooperativo todavía.</p>`}
+        </div>
+      `;
+
+      if (sidebarBody) sidebarBody.innerHTML = fullHtml;
+      if (modalBody) modalBody.innerHTML = fullHtml;
+    }
+
     function renderDocumentSelector() {
       const select = document.getElementById('activeDocumentSelect');
-      select.innerHTML = state.documents.map(d =>
-        `<option value="${d.id}" ${d.id === state.activeDocId ? 'selected' : ''}>${escapeHtml(d.title || 'Sin título')}</option>`
-      ).join('');
+      const docs = getScopedUserDocuments();
+      select.innerHTML = docs.map(d => {
+        const prefix = isCooperativeDoc(d) ? '[Coop] ' : '[Personal] ';
+        return `<option value="${d.id}" ${d.id === state.activeDocId ? 'selected' : ''}>${prefix}${escapeHtml(d.title || 'Sin título')}</option>`;
+      }).join('');
+      renderCloudSpacesUI();
     }
 
     window.selectDocument = function(docId) {
@@ -3623,18 +3831,25 @@
     }
 
     function updateUserIdentityUI() {
+      const signedIn = isUserSignedInForCloud();
       document.getElementById('sidebarUserName').textContent = state.userName;
       document.getElementById('sidebarUserEmail').textContent = state.userEmail;
       document.getElementById('sidebarUserAvatar').textContent = getInitials(state.userName);
-      document.getElementById('collabUserNameInput').value = state.userName;
-      document.getElementById('collabUserEmailInput').value = state.userEmail;
-      document.getElementById('cloudAuthBadge').textContent = state.cloudConnected ? 'Nube Firebase Activa' : 'Modo Local Activo';
+      document.getElementById('collabUserNameInput').value = state.userName === 'Autor Principal' ? '' : state.userName;
+      document.getElementById('collabUserEmailInput').value = state.userEmail === 'autor.local@estudio.org' ? '' : state.userEmail;
+      document.getElementById('cloudAuthBadge').textContent = signedIn && state.cloudConnected ? 'Nube Firebase Activa' : 'Modo Local Activo';
+      const signOutBtn = document.getElementById('btnSignOutCloud');
+      if (signOutBtn) signOutBtn.classList.toggle('hidden', !signedIn);
+      const collabBtnLabel = document.getElementById('collabBtnLabel');
+      if (collabBtnLabel) collabBtnLabel.textContent = signedIn ? `Cuenta · ${state.userName}` : 'Colaborar por Correo';
       renderPresenceBar();
+      renderCloudSpacesUI();
     }
 
     window.openCollabModal = function() {
       updateUserIdentityUI();
       renderCollaboratorsAccessList();
+      renderCloudSpacesUI();
       document.getElementById('collabModal').classList.remove('hidden');
       lucide.createIcons();
     };
@@ -3645,7 +3860,7 @@
       state.userName = document.getElementById('collabUserNameInput').value.trim();
       state.userEmail = document.getElementById('collabUserEmailInput').value.trim().toLowerCase();
       if (!state.userEmail || state.userEmail === 'autor.local@estudio.org' || !state.userEmail.includes('@')) {
-        showToast('Ingresa tu correo electrónico real para activar el guardado en la nube', 'amber');
+        showToast('Ingresa un correo electrónico válido para abrir tu espacio en la nube', 'amber');
         return;
       }
       try {
@@ -3661,28 +3876,49 @@
         activeDoc.ownerName = state.userName;
       }
 
-      if (firebaseReady && fbAuth && !fbAuth.currentUser) {
-        try {
-          await signInAnonymously(fbAuth);
-        } catch (err) {}
+      if (firebaseReady && fbAuth) {
+        await ensureFirebaseAuthSessionOnce();
       }
       state.cloudConnected = !!(firebaseReady && fbAuth?.currentUser);
       updateUserIdentityUI();
+      renderDocumentSelector();
       renderCollaboratorsAccessList();
       if (state.cloudConnected) {
         subscribeToFirestoreWritings();
       }
       triggerSmartSave(true);
-      showToast(`Sesión iniciada y autoguardado en la nube activado: ${state.userEmail}`, 'success');
+      showToast(`Espacio en la nube abierto para ${state.userEmail}`, 'success');
+    };
+
+    window.handleSignOutCloud = async function() {
+      stopFirestoreListeners();
+      try {
+        localStorage.removeItem('logos_trama_cloud_signed_in');
+        localStorage.removeItem('logos_trama_user_email');
+        localStorage.removeItem('logos_trama_user_name');
+      } catch {}
+      // Only call Firebase signOut if signed in with Google (keep anonymous UID persisted to avoid creating duplicates)
+      if (firebaseReady && fbAuth?.currentUser && !fbAuth.currentUser.isAnonymous && typeof signOut === 'function') {
+        try { await signOut(fbAuth); } catch {}
+      }
+      state.userEmail = 'autor.local@estudio.org';
+      state.userName = 'Autor Principal';
+      state.cloudConnected = false;
+      updateUserIdentityUI();
+      renderDocumentSelector();
+      renderCollaboratorsAccessList();
+      updateSyncTrafficLight('local');
+      showToast('Sesión cerrada. Volviendo a guardado local.', 'info');
     };
 
     window.handleGoogleSignIn = async function() {
       if (!firebaseReady || !fbAuth) {
-        showToast('Usa el formulario superior con tu correo electrónico', 'info');
+        showToast('Firebase aún no está configurado en este navegador.', 'amber');
         return;
       }
       try {
         const provider = new GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
         const res = await signInWithPopup(fbAuth, provider);
         if (res.user?.email) {
           const prevEmail = state.userEmail;
@@ -3700,30 +3936,131 @@
           }
           state.cloudConnected = true;
           updateUserIdentityUI();
+          renderDocumentSelector();
           renderCollaboratorsAccessList();
           subscribeToFirestoreWritings();
           triggerSmartSave(true);
-          showToast(`Conectado con Google y nube activada: ${state.userEmail}`, 'success');
+          showToast(`Conectado con Google: ${state.userEmail}`, 'success');
         }
       } catch (err) {
-        showToast('Usa el formulario superior con tu correo para colaborar al instante', 'info');
+        const code = err?.code || '';
+        if (code === 'auth/popup-blocked' && typeof signInWithRedirect === 'function') {
+          try {
+            const provider = new GoogleAuthProvider();
+            await signInWithRedirect(fbAuth, provider);
+            return;
+          } catch {}
+        }
+        if (code === 'auth/unauthorized-domain') {
+          showToast(`Autoriza "${window.location.hostname}" en Firebase → Authentication → Settings → Dominios autorizados`, 'amber');
+        } else if (code === 'auth/operation-not-allowed') {
+          showToast('Habilita el proveedor Google en Firebase → Authentication → Sign-in method', 'amber');
+        } else if (code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request') {
+          showToast(`No se pudo iniciar con Google (${code || 'error de red'})`, 'amber');
+        }
       }
+    };
+
+    window.createPersonalCloudProject = async function() {
+      if (!isUserSignedInForCloud()) {
+        openCollabModal();
+        showToast('Inicia sesión con tu correo para crear un proyecto personal en la nube', 'info');
+        return;
+      }
+      const now = new Date().toISOString();
+      const newDoc = {
+        id: uid('pers'),
+        title: 'Proyecto Personal en la Nube',
+        subtitle: 'Espacio permanente privado vinculado a tu correo.',
+        category: 'Filosofía',
+        ownerEmail: state.userEmail,
+        ownerName: state.userName,
+        collaboratorEmails: [],
+        isCooperative: false,
+        updatedAt: now,
+        updatedBy: state.userEmail,
+        chapters: [{ id: uid('ch'), title: 'I. Reflexión Inicial', tags: ['personal'], content: '<p></p>', dialogues: [] }],
+        rumbo: { tesis: '', tono: 'Contemplativo', hitos: [] },
+        notas: [],
+        influencias: [],
+        conceptMap: { nodes: [], edges: [] },
+        snapshots: []
+      };
+      state.documents.unshift(newDoc);
+      await saveDocToIndexedDB(newDoc);
+      selectDocument(newDoc.id);
+      closeModal('collabModal');
+      triggerSmartSave(true);
+      showToast('Proyecto personal creado en tu nube', 'success');
+    };
+
+    window.createCooperativeProject = async function(e) {
+      e.preventDefault();
+      if (!isUserSignedInForCloud()) {
+        showToast('Primero inicia sesión arriba con tu correo o Google', 'amber');
+        return;
+      }
+      const titleInput = document.getElementById('coopProjectTitleInput');
+      const partnerInput = document.getElementById('coopPartnerEmailInput');
+      const title = (titleInput?.value || '').trim();
+      const partnerEmail = (partnerInput?.value || '').trim().toLowerCase();
+      if (!title || !partnerEmail.includes('@')) return;
+      if (partnerEmail === state.userEmail.toLowerCase()) {
+        showToast('Ingresa el correo de la otra persona para el proyecto cooperativo', 'amber');
+        return;
+      }
+
+      const now = new Date().toISOString();
+      const coopDoc = {
+        id: uid('coop'),
+        title,
+        subtitle: `Espacio cooperativo entre ${state.userEmail} y ${partnerEmail}`,
+        category: 'Filosofía',
+        ownerEmail: state.userEmail,
+        ownerName: state.userName,
+        collaboratorEmails: [partnerEmail],
+        isCooperative: true,
+        updatedAt: now,
+        updatedBy: state.userEmail,
+        chapters: [{ id: uid('ch'), title: 'I. Apertura Cooperativa', tags: ['cooperativo'], content: '<p></p>', dialogues: [] }],
+        rumbo: { tesis: '', tono: 'Contemplativo', hitos: [] },
+        notas: [],
+        influencias: [],
+        conceptMap: { nodes: [], edges: [] },
+        snapshots: []
+      };
+
+      state.documents.unshift(coopDoc);
+      await saveDocToIndexedDB(coopDoc);
+      if (titleInput) titleInput.value = '';
+      if (partnerInput) partnerInput.value = '';
+      selectDocument(coopDoc.id);
+      renderCollaboratorsAccessList();
+      renderCloudSpacesUI();
+      triggerSmartSave(true);
+      showToast(`Proyecto cooperativo "${title}" creado y compartido con ${partnerEmail}`, 'success');
     };
 
     window.inviteCollaboratorByEmail = function(e) {
       e.preventDefault();
+      if (!isUserSignedInForCloud()) {
+        showToast('Primero inicia sesión arriba con tu correo para compartir en la nube', 'amber');
+        return;
+      }
       const docObj = getActiveDoc();
       if (!docObj) return;
       const input = document.getElementById('inviteEmailInput');
       const email = input.value.trim().toLowerCase();
-      if (!email.includes('@')) return;
+      if (!email.includes('@') || email === state.userEmail.toLowerCase()) return;
 
       if (!Array.isArray(docObj.collaboratorEmails)) docObj.collaboratorEmails = [];
       if (!docObj.collaboratorEmails.includes(email)) {
         docObj.collaboratorEmails.push(email);
+        docObj.isCooperative = true;
         input.value = '';
         renderCollaboratorsAccessList();
         renderPresenceBar();
+        renderDocumentSelector();
         triggerSmartSave(true);
         showToast(`Acceso compartido en vivo con ${email}`, 'success');
       }
@@ -3733,8 +4070,10 @@
       const docObj = getActiveDoc();
       if (!docObj) return;
       docObj.collaboratorEmails = (docObj.collaboratorEmails || []).filter(c => c !== email);
+      if (docObj.collaboratorEmails.length === 0) docObj.isCooperative = false;
       renderCollaboratorsAccessList();
       renderPresenceBar();
+      renderDocumentSelector();
       triggerSmartSave(true);
     };
 
@@ -3743,6 +4082,14 @@
       if (!docObj) return;
       const list = document.getElementById('collaboratorsListContainer');
       const collabs = docObj.collaboratorEmails || [];
+      const typeBadge = document.getElementById('activeProjectSpaceTypeBadge');
+      if (typeBadge) {
+        const coop = isCooperativeDoc(docObj);
+        typeBadge.textContent = coop ? 'Cooperativo' : 'Personal';
+        typeBadge.className = coop
+          ? 'text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-soft text-amber-accent'
+          : 'text-[10px] font-mono px-2 py-0.5 rounded-full bg-teal-soft text-teal-accent';
+      }
 
       let html = `
         <div class="flex items-center justify-between p-2 rounded-xl bg-canvas border border-editorial text-xs">
