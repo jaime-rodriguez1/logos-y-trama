@@ -1,6 +1,6 @@
 // Vercel Serverless Function: Real AI Mentor with strict 100% Free-Tier guardrails
-// Supports Groq Free Tier (primary, up to 14,400 req/day on 8B + 1,000 req/day on 70B, no credit card)
-// and Google Gemini Free Tier (fallback/alternative, no billing required).
+// Uses Google Gemini Free Tier only (no billing required), with per-request timeouts,
+// quick retry on 503 overload, stable flash-model fallbacks and quota refunds on failure.
 
 const DEFAULT_DAILY_LIMIT_PER_USER = Math.min(
   Math.max(Number(process.env.AI_DAILY_LIMIT_PER_USER) || 120, 10),
@@ -152,90 +152,229 @@ function buildMessages({ mode, question, docTitle, docCategory, docThesis, focus
   };
 }
 
-let cachedDiscoveredModels = null;
+// Total time budget for all Gemini attempts. Must stay safely below vercel.json maxDuration (30 s)
+// so the function ALWAYS answers with clean JSON instead of a Vercel 504 timeout page.
+const TOTAL_BUDGET_MS = Math.min(Math.max(Number(process.env.AI_TOTAL_BUDGET_MS) || 24_000, 8_000), 27_000);
+const PER_ATTEMPT_MAX_MS = 15_000;
+const MAX_MODEL_ATTEMPTS = 4;
+const DISCOVERY_TTL_MS = 30 * 60_000;
+
+let discoveryCache = { at: 0, models: [] };
+const deadModels = new Set(); // models that answered 404 for this key (never retry them on this instance)
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function fetchWithTimeout(url, options, timeoutMs) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), Math.max(500, timeoutMs));
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// Only stable, fast, free-tier friendly models (no -exp / preview / pro / thinking / image / live models,
+// which have zero or tiny free quotas and frequently return 429/503/404).
+export function filterStableFreeModels(names) {
+  const usable = names.filter(
+    (n) =>
+      /^gemini-/i.test(n) &&
+      /flash/i.test(n) &&
+      !/embedding|imagen|veo|tts|audio|robotics|computer-use|image|live|exp|preview|thinking|pro|learnlm|\d{3,}$/i.test(n)
+  );
+  // Newest stable versions first (e.g. 2.5 before 2.0), full flash before lite
+  return usable.sort((a, b) => {
+    const va = parseFloat((a.match(/(\d+(?:\.\d+)?)/) || [0, 0])[1]);
+    const vb = parseFloat((b.match(/(\d+(?:\.\d+)?)/) || [0, 0])[1]);
+    if (vb !== va) return vb - va;
+    return Number(/lite/i.test(a)) - Number(/lite/i.test(b));
+  });
+}
 
 async function discoverGeminiModels(apiKey) {
-  if (Array.isArray(cachedDiscoveredModels) && cachedDiscoveredModels.length > 0) {
-    return cachedDiscoveredModels;
-  }
+  if (Date.now() - discoveryCache.at < DISCOVERY_TTL_MS) return discoveryCache.models;
   try {
-    const resp = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`
+    const resp = await fetchWithTimeout(
+      `https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key=${encodeURIComponent(apiKey)}`,
+      {},
+      2_500
     );
-    if (!resp.ok) return [];
+    if (!resp.ok) {
+      discoveryCache = { at: Date.now(), models: [] };
+      return [];
+    }
     const data = await resp.json();
-    const candidates = (data.models || [])
+    const names = (data.models || [])
       .filter(
-        (m) =>
-          Array.isArray(m.supportedGenerationMethods) &&
-          m.supportedGenerationMethods.includes('generateContent') &&
-          /gemini/i.test(m.name || '') &&
-          !/embedding|imagen|veo|tts|audio|robotics|computer-use/i.test(m.name || '')
+        (m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent')
       )
       .map((m) => String(m.name).replace(/^models\//, ''));
-
-    // Prefer flash models first (fastest & most generous free tier)
-    const flashFirst = [
-      ...candidates.filter((n) => /flash/i.test(n)),
-      ...candidates.filter((n) => !/flash/i.test(n)),
-    ];
-    cachedDiscoveredModels = flashFirst.slice(0, 6);
-    return cachedDiscoveredModels;
+    discoveryCache = { at: Date.now(), models: filterStableFreeModels(names).slice(0, 4) };
+    return discoveryCache.models;
   } catch {
+    discoveryCache = { at: Date.now(), models: [] };
     return [];
   }
 }
 
-async function callGemini(systemPrompt, geminiPrompt) {
+export function extractGeminiText(data) {
+  const parts = data?.candidates?.[0]?.content?.parts;
+  if (!Array.isArray(parts)) return '';
+  return parts
+    .filter((p) => p && typeof p.text === 'string' && !p.thought)
+    .map((p) => p.text)
+    .join('')
+    .trim();
+}
+
+// Maps the last technical failure to a clear Spanish message for the user
+export function describeProviderFailure(kind, detail = '') {
+  switch (kind) {
+    case 'overloaded':
+      return {
+        status: 503,
+        retryAfter: 20,
+        error:
+          'Los servidores gratuitos de Google Gemini están saturados en este momento (error 503 "UNAVAILABLE / model overloaded"). No es un fallo de tu cuenta ni de la app: es una congestión temporal de Google. Intenta de nuevo en 20–60 segundos; tu consulta no se descontó de la cuota.',
+      };
+    case 'rate_limited':
+      return {
+        status: 429,
+        retryAfter: 60,
+        error:
+          'Google Gemini aplicó su límite gratuito por minuto/día a la clave del servidor (error 429). Espera alrededor de un minuto y vuelve a intentarlo; tu consulta no se descontó de la cuota.',
+      };
+    case 'timeout':
+      return {
+        status: 504,
+        retryAfter: 15,
+        error:
+          'Google Gemini tardó demasiado en responder (posible congestión temporal). Intenta de nuevo en unos segundos o formula una pregunta más breve; tu consulta no se descontó de la cuota.',
+      };
+    case 'blocked':
+      return {
+        status: 422,
+        retryAfter: 0,
+        error: `Gemini no generó texto para esta consulta (${detail || 'filtro de seguridad'}). Reformula la pregunta e inténtalo de nuevo.`,
+      };
+    default:
+      return {
+        status: 502,
+        retryAfter: 15,
+        error: `No se pudo obtener respuesta de Gemini en este momento. Intenta nuevamente en unos segundos. (Detalle técnico: ${String(detail).slice(0, 160)})`,
+      };
+  }
+}
+
+export async function callGemini(systemPrompt, geminiPrompt, { fetchImpl, budgetMs = TOTAL_BUDGET_MS } = {}) {
   const apiKey = (process.env.GEMINI_API_KEY || '').trim().replace(/^["']|["']$/g, '');
-  if (!apiKey) return { text: null, error: 'Falta GEMINI_API_KEY en Vercel' };
+  if (!apiKey) return { text: null, kind: 'config', error: 'Falta GEMINI_API_KEY en Vercel' };
+
+  const doFetch = fetchImpl || fetchWithTimeout;
+  const startedAt = Date.now();
+  const remainingMs = () => budgetMs - (Date.now() - startedAt);
 
   const baseModels = ['gemini-flash-latest', 'gemini-flash-lite-latest'];
-  const discovered = await discoverGeminiModels(apiKey);
-  const models = [...new Set([...baseModels, ...discovered])];
-  let lastError = '';
+  const discovered = fetchImpl ? [] : await discoverGeminiModels(apiKey);
+  const models = [...new Set([...baseModels, ...discovered])]
+    .filter((m) => !deadModels.has(m))
+    .slice(0, MAX_MODEL_ATTEMPTS);
+
+  const seenKinds = new Set();
+  let lastDetail = '';
 
   for (const model of models) {
-    try {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
-      const resp = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: systemPrompt }] },
-          contents: [{ role: 'user', parts: [{ text: geminiPrompt }] }],
-          generationConfig: {
-            temperature: 0.72,
-            maxOutputTokens: 1500,
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const left = remainingMs();
+      if (left < 2_500) break;
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const generationConfig = { temperature: 0.72, maxOutputTokens: 2048 };
+        // Gemini 2.5 Flash "thinking" eats output tokens and adds latency; disable it on explicit 2.5 flash models.
+        if (/^gemini-2\.5-flash/i.test(model)) generationConfig.thinkingConfig = { thinkingBudget: 0 };
+
+        const resp = await doFetch(
+          url,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemPrompt }] },
+              contents: [{ role: 'user', parts: [{ text: geminiPrompt }] }],
+              generationConfig,
+            }),
           },
-        }),
-      });
+          Math.min(PER_ATTEMPT_MAX_MS, left - 500)
+        );
 
-      if (resp.ok) {
-        const data = await resp.json();
-        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-        if (text) {
-          return { text, provider: 'Gemini Free', model };
+        if (resp.ok) {
+          const data = await resp.json();
+          const text = extractGeminiText(data);
+          if (text) return { text, provider: 'Gemini Free', model };
+          const finishReason = data?.candidates?.[0]?.finishReason || data?.promptFeedback?.blockReason || 'vacío';
+          lastDetail = `${model} sin texto (${finishReason})`;
+          if (/SAFETY|BLOCK|PROHIBITED|RECITATION/i.test(finishReason)) {
+            return { text: null, kind: 'blocked', error: finishReason };
+          }
+          seenKinds.add('other');
+          break; // try next model
         }
-        const finishReason = data?.candidates?.[0]?.finishReason || data?.promptFeedback?.blockReason || 'vacío';
-        lastError = `Gemini (${model}) sin texto (${finishReason})`;
-        continue;
-      }
 
-      const errBody = await resp.text().catch(() => '');
-      lastError = `Gemini ${resp.status} (${model}): ${errBody.slice(0, 140)}`;
-      if (resp.status === 401 || resp.status === 403) {
-        return {
-          text: null,
-          error: `Clave GEMINI_API_KEY rechazada por Google (${resp.status}). Verifica que sea una clave gratuita de Google AI Studio.`,
-        };
+        const errBody = await resp.text().catch(() => '');
+        lastDetail = `Gemini ${resp.status} (${model}): ${errBody.slice(0, 160)}`;
+
+        if (resp.status === 401 || resp.status === 403) {
+          return {
+            text: null,
+            kind: 'auth',
+            error: `Clave GEMINI_API_KEY rechazada por Google (${resp.status}). Verifica que sea una clave gratuita válida de Google AI Studio.`,
+          };
+        }
+        if (resp.status === 404) {
+          deadModels.add(model);
+          seenKinds.add('other');
+          break;
+        }
+        if (resp.status === 429) {
+          seenKinds.add('rate_limited');
+          break; // each model has its own free quota → jump to the next one
+        }
+        if (resp.status >= 500) {
+          seenKinds.add('overloaded');
+          if (attempt === 0 && remainingMs() > 8_000) {
+            await sleep(800);
+            continue; // one quick retry on the same model
+          }
+          break;
+        }
+        seenKinds.add('other');
+        break;
+      } catch (e) {
+        if (e?.name === 'AbortError') {
+          seenKinds.add('timeout');
+          lastDetail = `${model} superó el tiempo de espera`;
+        } else {
+          seenKinds.add('other');
+          lastDetail = `Gemini red (${model}): ${e?.message || e}`;
+        }
+        break;
       }
-    } catch (e) {
-      lastError = `Gemini red (${model}): ${e.message}`;
+    }
+    if (remainingMs() < 2_500) {
+      seenKinds.add('timeout');
+      break;
     }
   }
 
-  return { text: null, error: lastError };
+  const kind = seenKinds.has('overloaded')
+    ? 'overloaded'
+    : seenKinds.has('rate_limited')
+      ? 'rate_limited'
+      : seenKinds.has('timeout')
+        ? 'timeout'
+        : 'other';
+  return { text: null, kind, error: lastDetail || 'sin detalle' };
 }
 
 export default async function handler(req, res) {
@@ -255,7 +394,14 @@ export default async function handler(req, res) {
     });
   }
 
-  const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
+  let body = {};
+  try {
+    body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
+    if (!body || typeof body !== 'object' || Array.isArray(body)) body = {};
+  } catch {
+    return res.status(400).json({ error: 'Solicitud inválida: el cuerpo no es JSON válido.', code: 'BAD_REQUEST' });
+  }
+
   const clientKey = getClientKey(req, body.userEmail);
   const quota = checkAndIncrementQuota(clientKey);
   if (!quota.allowed) {
@@ -266,6 +412,16 @@ export default async function handler(req, res) {
       limit: quota.limit,
     });
   }
+
+  // Failed calls never count against the user's free quota
+  const refundQuota = () => {
+    const entry = usageState.byKey.get(clientKey);
+    if (entry) {
+      if (entry.dayCount > 0) entry.dayCount -= 1;
+      entry.minuteTimestamps.pop();
+    }
+    if (usageState.globalCount > 0) usageState.globalCount -= 1;
+  };
 
   try {
     const built = buildMessages({
@@ -280,14 +436,25 @@ export default async function handler(req, res) {
 
     const geminiRes = await callGemini(built.systemPrompt, built.geminiPrompt);
     if (!geminiRes.text) {
-      const entry = usageState.byKey.get(clientKey);
-      if (entry && entry.dayCount > 0) entry.dayCount -= 1;
-      if (usageState.globalCount > 0) usageState.globalCount -= 1;
+      refundQuota();
+      console.error('Mentor IA Gemini error:', geminiRes.kind, geminiRes.error);
 
-      console.error('Mentor IA Gemini error:', geminiRes.error);
-      return res.status(502).json({
-        error: `${geminiRes.error || 'No se pudo obtener respuesta de Gemini'}.`,
-        code: 'PROVIDER_ERROR',
+      if (geminiRes.kind === 'auth' || geminiRes.kind === 'config') {
+        return res.status(503).json({
+          error: geminiRes.error,
+          code: 'AI_NOT_CONFIGURED',
+          remaining: Math.min(DEFAULT_DAILY_LIMIT_PER_USER, quota.remaining + 1),
+          limit: quota.limit,
+        });
+      }
+
+      const failure = describeProviderFailure(geminiRes.kind, geminiRes.error);
+      if (failure.retryAfter) res.setHeader('Retry-After', String(failure.retryAfter));
+      return res.status(failure.status).json({
+        error: failure.error,
+        code: geminiRes.kind === 'blocked' ? 'CONTENT_BLOCKED' : 'PROVIDER_BUSY',
+        reason: geminiRes.kind,
+        retryAfter: failure.retryAfter,
         remaining: Math.min(DEFAULT_DAILY_LIMIT_PER_USER, quota.remaining + 1),
         limit: quota.limit,
       });
@@ -301,10 +468,13 @@ export default async function handler(req, res) {
       limit: quota.limit,
     });
   } catch (err) {
+    refundQuota();
     console.error('Mentor IA error:', err);
     return res.status(502).json({
-      error: 'No se pudo contactar al Mentor IA en este momento. Intenta nuevamente.',
-      remaining: quota.remaining,
+      error: 'No se pudo contactar al Mentor IA en este momento. Intenta nuevamente en unos segundos.',
+      code: 'PROVIDER_BUSY',
+      reason: 'other',
+      remaining: Math.min(DEFAULT_DAILY_LIMIT_PER_USER, quota.remaining + 1),
       limit: quota.limit,
     });
   }

@@ -3761,30 +3761,60 @@
       let providerLabel = '';
       let isNotice = false;
 
-      try {
-        const res = await fetch('/api/mentor', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            mode,
-            question: customQuestion,
-            docTitle: docObj.title || '',
-            docCategory: docObj.category || 'Filosofía',
-            docThesis: docObj.rumbo?.tesis || '',
-            focusPassage,
-            history: state.mentorHistory || [],
-            userEmail: state.userEmail || ''
-          })
-        });
+      const requestPayload = JSON.stringify({
+        mode,
+        question: customQuestion,
+        docTitle: docObj.title || '',
+        docCategory: docObj.category || 'Filosofía',
+        docThesis: docObj.rumbo?.tesis || '',
+        focusPassage,
+        history: state.mentorHistory || [],
+        userEmail: state.userEmail || ''
+      });
 
-        const data = await res.json().catch(() => ({}));
+      const callMentorOnce = async () => {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 35000);
+        try {
+          const res = await fetch('/api/mentor', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: requestPayload,
+            signal: controller.signal
+          });
+          const raw = await res.text().catch(() => '');
+          let data = {};
+          try { data = raw ? JSON.parse(raw) : {}; } catch (_) { data = {}; }
+          return { res, data };
+        } finally {
+          clearTimeout(timer);
+        }
+      };
+
+      try {
+        let { res, data } = await callMentorOnce();
+        // Gemini free servers sometimes get saturated for a few seconds: retry once automatically
+        const transient = !res.ok && (data.code === 'PROVIDER_BUSY' || (!data.error && [502, 503, 504].includes(res.status)));
+        if (transient && data.reason !== 'rate_limited' && data.reason !== 'timeout') {
+          await new Promise(r => setTimeout(r, 2500));
+          ({ res, data } = await callMentorOnce());
+        }
+
         if (typeof data.remaining === 'number' || typeof data.limit === 'number') {
           saveMentorQuotaLocal(data.remaining, data.limit);
         }
 
         if (!res.ok) {
           isNotice = true;
-          responseText = data.error || 'No se pudo obtener respuesta del Mentor IA en este momento.';
+          if (data.error) {
+            responseText = data.error;
+          } else if (res.status === 504) {
+            responseText = 'El servidor tardó demasiado en responder (Google Gemini está congestionado). Intenta de nuevo en unos segundos; la consulta no se descontó de tu cuota.';
+          } else if (res.status === 404) {
+            responseText = 'No se encontró el servidor de IA (/api/mentor). Verifica que el despliegue de Vercel haya terminado correctamente.';
+          } else {
+            responseText = `El Mentor IA no está disponible en este momento (HTTP ${res.status}). Intenta de nuevo en unos segundos.`;
+          }
         } else {
           responseText = data.text || '';
           providerLabel = data.provider ? `${data.provider}` : 'IA Gratis';
@@ -3796,7 +3826,15 @@
         }
       } catch (err) {
         isNotice = true;
-        responseText = 'No se detectó el servidor de IA (/api/mentor). Al desplegar en Vercel con tu clave gratuita GROQ_API_KEY o GEMINI_API_KEY, podrás consultar cualquier tema en tiempo real sin costo.';
+        if (err && err.name === 'AbortError') {
+          responseText = 'La respuesta del Mentor IA tardó demasiado (más de 35 s). Google Gemini puede estar congestionado: intenta de nuevo en unos segundos.';
+        } else if (err && err.message === 'Respuesta vacía') {
+          responseText = 'El Mentor IA devolvió una respuesta vacía. Intenta reformular la pregunta.';
+        } else if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          responseText = 'Sin conexión a Internet. Revisa tu red y vuelve a intentarlo.';
+        } else {
+          responseText = 'No se pudo conectar con el servidor del Mentor IA (/api/mentor). Revisa tu conexión e inténtalo de nuevo.';
+        }
       }
 
       loader.classList.add('hidden');
