@@ -1874,9 +1874,12 @@
       return JSON.parse(JSON.stringify(docObj));
     }
 
+    let pendingSaveDoc = null;
+
     async function flushCloudSaveNow(targetDoc = null) {
-      const docObj = targetDoc || getActiveDoc();
+      const docObj = targetDoc || pendingSaveDoc || getActiveDoc();
       if (!docObj) return false;
+      pendingSaveDoc = null;
       // Do not consume Firebase Firestore reads/writes until the user explicitly signs in
       if (!isUserSignedInForCloud()) {
         updateSyncTrafficLight('local');
@@ -1885,7 +1888,7 @@
       if (firebaseReady && fbDb && fbAuth?.currentUser && navigator.onLine) {
         try {
           const ref = doc(fbDb, 'artifacts', appId, 'public', 'data', 'writings_v2', docObj.id);
-          await setDoc(ref, sanitizeForFirestore(docObj), { merge: true });
+          await setDoc(ref, sanitizeForFirestore(docObj));
           updateSyncTrafficLight('cloud_saved');
           return true;
         } catch (err) {
@@ -1898,7 +1901,7 @@
       return false;
     }
 
-    // Immediate IndexedDB write (<5ms) + 900ms Debounced Batch Sync to Firestore (only when signed in)
+    // Immediate IndexedDB write (<5ms) + 600ms Debounced Batch Sync to Firestore (only when signed in)
     function triggerSmartSave(immediateCloud = false) {
       const docObj = getActiveDoc();
       if (!docObj) return;
@@ -1906,6 +1909,7 @@
       state.lastLocalEditTs = Date.now();
       docObj.updatedAt = new Date().toISOString();
       docObj.updatedBy = state.userEmail;
+      docObj.editNonce = (docObj.editNonce || 0) + 1;
 
       // 1. Instant local-first persistence in IndexedDB
       saveDocToIndexedDB(docObj);
@@ -1915,6 +1919,7 @@
         return;
       }
 
+      pendingSaveDoc = docObj;
       updateSyncTrafficLight('syncing');
 
       // 2. Cloud sync to Firebase Firestore (only for signed-in users)
@@ -1925,7 +1930,7 @@
       }
       state.batchTimer = setTimeout(() => {
         flushCloudSaveNow(docObj);
-      }, 900);
+      }, 600);
     }
 
     async function loadServerRuntimeConfig() {
@@ -2048,9 +2053,12 @@
       selectDocument(targetId);
       updateSyncTrafficLight('local');
 
-      // 3. Flush unsaved edits when tab hides or network returns (only if signed in)
+      // 3. Flush unsaved edits when tab hides, closes, or network returns (only if signed in)
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'hidden' && isUserSignedInForCloud()) flushCloudSaveNow();
+      });
+      window.addEventListener('pagehide', () => {
+        if (isUserSignedInForCloud()) flushCloudSaveNow();
       });
       window.addEventListener('online', () => {
         if (isUserSignedInForCloud()) {
@@ -2123,11 +2131,25 @@
       const colRef = collection(fbDb, 'artifacts', appId, 'public', 'data', 'writings_v2');
 
       const handleSnapshot = (snapshot, isSharedListener) => {
-        let shouldSwitchToHashDoc = false;
+        // Ignore our own local optimistic echo before server confirmation
+        if (snapshot.metadata?.hasPendingWrites) return;
 
-        snapshot.forEach((snap) => {
-          const remoteDoc = { id: snap.id, ...snap.data() };
+        let shouldSwitchToHashDoc = false;
+        let removedActiveDoc = false;
+
+        snapshot.docChanges().forEach((change) => {
+          const remoteDoc = { id: change.doc.id, ...change.doc.data() };
           const localIdx = state.documents.findIndex(d => d.id === remoteDoc.id);
+
+          if (change.type === 'removed') {
+            if (localIdx !== -1) {
+              state.documents.splice(localIdx, 1);
+              deleteDocFromIndexedDB(remoteDoc.id);
+              if (remoteDoc.id === state.activeDocId) removedActiveDoc = true;
+            }
+            return;
+          }
+
           if (localIdx === -1) {
             state.documents.unshift(remoteDoc);
             saveDocToIndexedDB(remoteDoc);
@@ -2136,27 +2158,44 @@
             } else if (isSharedListener) {
               showToast(`Proyecto cooperativo sincronizado: "${remoteDoc.title || 'Sin título'}"`, 'success');
             }
-          } else {
-            const localDoc = state.documents[localIdx];
-            const remoteIsNewer = new Date(remoteDoc.updatedAt || 0).getTime() > new Date(localDoc.updatedAt || 0).getTime();
-            const fromCollaborator = remoteDoc.updatedBy && remoteDoc.updatedBy.toLowerCase() !== email;
-            const isActivelyTypingRightNow = (Date.now() - state.lastLocalEditTs) < 850;
+            return;
+          }
 
-            if (remoteIsNewer && (!isActivelyTypingRightNow || fromCollaborator)) {
-              state.documents[localIdx] = remoteDoc;
-              saveDocToIndexedDB(remoteDoc);
-              if (remoteDoc.id === state.activeDocId) {
-                const scroller = document.getElementById('editorScrollContainer');
-                const prevScroll = scroller ? scroller.scrollTop : 0;
-                renderAllWorkspacePanels();
-                if (scroller) scroller.scrollTop = prevScroll;
-                if (fromCollaborator) {
-                  showToast(`Actualizado en vivo por ${remoteDoc.updatedBy}`, 'info');
-                }
+          const localDoc = state.documents[localIdx];
+          const fromCollaborator = Boolean(remoteDoc.updatedBy && remoteDoc.updatedBy.toLowerCase() !== email);
+          const remoteTime = new Date(remoteDoc.updatedAt || 0).getTime();
+          const localTime = new Date(localDoc.updatedAt || 0).getTime();
+          const changedOnServer =
+            fromCollaborator
+              ? (remoteDoc.updatedAt !== localDoc.updatedAt || remoteDoc.editNonce !== localDoc.editNonce)
+              : (remoteTime > localTime);
+          const isActivelyTypingRightNow = (Date.now() - state.lastLocalEditTs) < 600;
+
+          if (changedOnServer && (!isActivelyTypingRightNow || fromCollaborator)) {
+            state.documents[localIdx] = remoteDoc;
+            saveDocToIndexedDB(remoteDoc);
+            if (remoteDoc.id === state.activeDocId) {
+              const scroller = document.getElementById('editorScrollContainer');
+              const prevScroll = scroller ? scroller.scrollTop : 0;
+              renderAllWorkspacePanels();
+              if (scroller) scroller.scrollTop = prevScroll;
+              if (fromCollaborator) {
+                showToast(`Actualizado en vivo por ${remoteDoc.updatedBy}`, 'info');
               }
             }
           }
         });
+
+        if (removedActiveDoc) {
+          if (state.documents.length === 0) {
+            const sample = createPreloadedExampleDocument(state.userEmail, state.userName);
+            sample.collaboratorEmails = [];
+            sample.isCooperative = false;
+            state.documents = [sample];
+            saveDocToIndexedDB(sample);
+          }
+          selectDocument(state.documents[0].id);
+        }
 
         state.documents.sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0));
         renderDocumentSelector();
@@ -2282,6 +2321,10 @@
     }
 
     window.selectDocument = function(docId) {
+      if (pendingSaveDoc && pendingSaveDoc.id !== docId && isUserSignedInForCloud()) {
+        clearTimeout(state.batchTimer);
+        flushCloudSaveNow(pendingSaveDoc);
+      }
       state.activeDocId = docId;
       state.activeTagFilter = null;
       const docObj = getActiveDoc();
@@ -2736,7 +2779,8 @@
       const docObj = getActiveDoc();
       const ch = docObj?.chapters.find(c => c.id === chId);
       if (!ch) return;
-      ch.content = htmlContent;
+      const cleaned = htmlContent === '<br>' || htmlContent === '<p><br></p>' ? '' : htmlContent;
+      ch.content = cleaned;
       if (!metricsRaf) {
         metricsRaf = requestAnimationFrame(() => {
           metricsRaf = null;
