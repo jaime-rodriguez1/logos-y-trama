@@ -1827,30 +1827,157 @@
     }
 
     let pendingSaveDoc = null;
+    const PENDING_SYNC_KEY = 'logos_trama_pending_cloud_sync_ids';
+    const PENDING_DELETE_KEY = 'logos_trama_pending_cloud_delete_ids';
+    const CACHED_FB_CFG_KEY = 'logos_trama_cached_firebase_cfg';
+
+    function readIdSetFromStorage(key) {
+      try {
+        const arr = JSON.parse(localStorage.getItem(key) || '[]');
+        return new Set(Array.isArray(arr) ? arr.filter(Boolean) : []);
+      } catch {
+        return new Set();
+      }
+    }
+
+    function writeIdSetToStorage(key, set) {
+      try {
+        if (set.size === 0) localStorage.removeItem(key);
+        else localStorage.setItem(key, JSON.stringify([...set]));
+      } catch {}
+    }
+
+    function getPendingCloudSyncIds() {
+      return readIdSetFromStorage(PENDING_SYNC_KEY);
+    }
+
+    function markDocPendingCloudSync(docId) {
+      if (!docId) return;
+      const set = getPendingCloudSyncIds();
+      set.add(docId);
+      writeIdSetToStorage(PENDING_SYNC_KEY, set);
+      // If a doc is edited/re-saved locally, cancel any pending delete for the same ID
+      clearDocPendingCloudDelete(docId);
+    }
+
+    function clearDocPendingCloudSync(docId) {
+      if (!docId) return;
+      const set = getPendingCloudSyncIds();
+      if (set.delete(docId)) writeIdSetToStorage(PENDING_SYNC_KEY, set);
+    }
+
+    function getPendingCloudDeleteIds() {
+      return readIdSetFromStorage(PENDING_DELETE_KEY);
+    }
+
+    function markDocPendingCloudDelete(docId) {
+      if (!docId) return;
+      clearDocPendingCloudSync(docId);
+      const set = getPendingCloudDeleteIds();
+      set.add(docId);
+      writeIdSetToStorage(PENDING_DELETE_KEY, set);
+    }
+
+    function clearDocPendingCloudDelete(docId) {
+      if (!docId) return;
+      const set = getPendingCloudDeleteIds();
+      if (set.delete(docId)) writeIdSetToStorage(PENDING_DELETE_KEY, set);
+    }
 
     async function flushCloudSaveNow(targetDoc = null) {
       const docObj = targetDoc || pendingSaveDoc || getActiveDoc();
       if (!docObj) return false;
-      pendingSaveDoc = null;
+      if (!targetDoc || pendingSaveDoc?.id === docObj.id) pendingSaveDoc = null;
+
       // Do not consume Firebase Firestore reads/writes until the user explicitly signs in
       if (!isUserSignedInForCloud()) {
         updateSyncTrafficLight('local');
         return false;
       }
+
+      // Always record in persistent offline queue until Firestore confirms the write
+      markDocPendingCloudSync(docObj.id);
+
       if (firebaseReady && fbDb && fbAuth?.currentUser && navigator.onLine) {
         try {
           const ref = doc(fbDb, 'artifacts', appId, 'public', 'data', 'writings_v2', docObj.id);
           await setDoc(ref, sanitizeForFirestore(docObj));
-          updateSyncTrafficLight('cloud_saved');
+          clearDocPendingCloudSync(docObj.id);
+          updateSyncTrafficLight(getPendingCloudSyncIds().size > 0 ? 'syncing' : 'cloud_saved');
           return true;
         } catch (err) {
-          console.warn("Error en sincronización en la nube:", err);
+          console.warn("Error en sincronización en la nube (se reintentará al reconectar):", err);
           updateSyncTrafficLight('local');
           return false;
         }
       }
       updateSyncTrafficLight('local');
       return false;
+    }
+
+    let isFlushingOfflineQueue = false;
+    async function flushPendingCloudQueue(showFeedback = false) {
+      if (isFlushingOfflineQueue) return { uploaded: 0, deleted: 0 };
+      if (!isUserSignedInForCloud() || !firebaseReady || !fbDb || !fbAuth?.currentUser || !navigator.onLine) {
+        return { uploaded: 0, deleted: 0 };
+      }
+
+      const pendingIds = [...getPendingCloudSyncIds()];
+      const pendingDeletes = [...getPendingCloudDeleteIds()];
+      if (pendingIds.length === 0 && pendingDeletes.length === 0) {
+        return { uploaded: 0, deleted: 0 };
+      }
+
+      isFlushingOfflineQueue = true;
+      updateSyncTrafficLight('syncing');
+      let uploaded = 0;
+      let deleted = 0;
+
+      try {
+        for (const docId of pendingIds) {
+          if (!navigator.onLine) break;
+          let docObj = state.documents.find(d => d.id === docId);
+          if (!docObj) {
+            const allLocal = await loadAllDocsFromIndexedDB().catch(() => []);
+            docObj = allLocal.find(d => d.id === docId);
+          }
+          if (!docObj) {
+            clearDocPendingCloudSync(docId);
+            continue;
+          }
+          try {
+            const ref = doc(fbDb, 'artifacts', appId, 'public', 'data', 'writings_v2', docObj.id);
+            await setDoc(ref, sanitizeForFirestore(docObj));
+            clearDocPendingCloudSync(docId);
+            uploaded++;
+          } catch (err) {
+            console.warn(`No se pudo subir escrito pendiente (${docId}):`, err);
+          }
+        }
+
+        for (const delId of pendingDeletes) {
+          if (!navigator.onLine) break;
+          try {
+            await deleteDoc(doc(fbDb, 'artifacts', appId, 'public', 'data', 'writings_v2', delId));
+            clearDocPendingCloudDelete(delId);
+            deleted++;
+          } catch (err) {
+            console.warn(`No se pudo sincronizar eliminación (${delId}):`, err);
+          }
+        }
+      } finally {
+        isFlushingOfflineQueue = false;
+      }
+
+      const stillPending = getPendingCloudSyncIds().size + getPendingCloudDeleteIds().size;
+      updateSyncTrafficLight(stillPending === 0 ? 'cloud_saved' : 'local');
+      if (showFeedback && (uploaded > 0 || deleted > 0)) {
+        showToast(
+          `Cambios sin conexión sincronizados en la nube (${uploaded + deleted}).`,
+          'success'
+        );
+      }
+      return { uploaded, deleted };
     }
 
     // Immediate IndexedDB write (<5ms) + 600ms Debounced Batch Sync to Firestore (only when signed in)
@@ -1871,8 +1998,10 @@
         return;
       }
 
+      // Mark immediately in persistent offline queue so even closing the app offline won't lose the sync
+      markDocPendingCloudSync(docObj.id);
       pendingSaveDoc = docObj;
-      updateSyncTrafficLight('syncing');
+      updateSyncTrafficLight(navigator.onLine ? 'syncing' : 'local');
 
       // 2. Cloud sync to Firebase Firestore (only for signed-in users)
       clearTimeout(state.batchTimer);
@@ -1892,7 +2021,22 @@
         const res = await fetch('/api/config', { cache: 'no-store', signal: ctrl.signal });
         clearTimeout(timer);
         if (!res.ok) return null;
-        return await res.json();
+        const cfg = await res.json();
+        if (cfg && cfg.firebaseConfig) {
+          try { localStorage.setItem(CACHED_FB_CFG_KEY, JSON.stringify(cfg.firebaseConfig)); } catch {}
+        }
+        return cfg;
+      } catch {
+        return null;
+      }
+    }
+
+    function readCachedFirebaseConfig() {
+      try {
+        const raw = localStorage.getItem(CACHED_FB_CFG_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return parsed && parsed.apiKey && parsed.projectId ? parsed : null;
       } catch {
         return null;
       }
@@ -1968,11 +2112,66 @@
     // ------------------------------------------------------------------------
     // 6. INITIALIZATION, LOCAL-FIRST BOOT & SIGN-IN-GATED CLOUD SYNC
     // ------------------------------------------------------------------------
+    let firebaseAuthListenersAttached = false;
+    async function attachFirebaseAuthAndSyncListeners() {
+      if (!firebaseReady || !fbAuth || firebaseAuthListenersAttached) return;
+      firebaseAuthListenersAttached = true;
+
+      try {
+        if (typeof getRedirectResult === 'function') {
+          const redir = await getRedirectResult(fbAuth);
+          if (redir?.user?.email) {
+            state.userEmail = redir.user.email.toLowerCase();
+            state.userName = redir.user.displayName || state.userEmail.split('@')[0];
+            try {
+              localStorage.setItem('logos_trama_user_name', state.userName);
+              localStorage.setItem('logos_trama_user_email', state.userEmail);
+              localStorage.setItem('logos_trama_cloud_signed_in', '1');
+            } catch {}
+          }
+        }
+      } catch (e) {}
+
+      if (typeof fbAuth.authStateReady === 'function') {
+        await fbAuth.authStateReady();
+      }
+
+      onAuthStateChanged(fbAuth, async (user) => {
+        if (user && user.email) {
+          state.userEmail = user.email.toLowerCase();
+          state.userName = user.displayName || user.email.split('@')[0];
+          try {
+            localStorage.setItem('logos_trama_user_name', state.userName);
+            localStorage.setItem('logos_trama_user_email', state.userEmail);
+            localStorage.setItem('logos_trama_cloud_signed_in', '1');
+          } catch {}
+        }
+        if (user && isUserSignedInForCloud()) {
+          state.cloudConnected = true;
+          updateUserIdentityUI();
+          // Flush any offline edits BEFORE or alongside subscribing so local changes win
+          await flushPendingCloudQueue(true);
+          subscribeToFirestoreWritings();
+        } else {
+          state.cloudConnected = false;
+          stopFirestoreListeners();
+          updateUserIdentityUI();
+          updateSyncTrafficLight('local');
+        }
+      });
+
+      // Only restore an anonymous auth token if the user ALREADY explicitly signed in with email
+      // and no persisted Firebase Auth session exists yet in this browser
+      if (isUserSignedInForCloud() && !fbAuth.currentUser && navigator.onLine) {
+        await ensureFirebaseAuthSessionOnce();
+      }
+    }
+
     async function bootApplication() {
       const hashMatch = window.location.hash.match(/doc=([^&]+)/);
       state.pendingHashDocId = hashMatch ? decodeURIComponent(hashMatch[1]) : null;
 
-      // 1. Load runtime config from Vercel (/api/config) for Firebase & Free AI
+      // 1. Load runtime config from Vercel (/api/config), falling back to cached config when offline
       const runtimeCfg = await loadServerRuntimeConfig();
       if (runtimeCfg) {
         if (typeof runtimeCfg.dailyLimit === 'number') state.aiDailyLimit = runtimeCfg.dailyLimit;
@@ -1980,6 +2179,8 @@
         if (!firebaseConfig && runtimeCfg.firebaseConfig) {
           firebaseConfig = runtimeCfg.firebaseConfig;
         }
+      } else if (!firebaseConfig) {
+        firebaseConfig = readCachedFirebaseConfig();
       }
       updateMentorQuotaBadge();
 
@@ -2012,10 +2213,32 @@
       window.addEventListener('pagehide', () => {
         if (isUserSignedInForCloud()) flushCloudSaveNow();
       });
-      window.addEventListener('online', () => {
+      window.addEventListener('online', async () => {
+        // If the app was opened completely offline, bootstrap Firebase & AI config now
+        if (!firebaseReady || !state.aiEnabled) {
+          const cfg = await loadServerRuntimeConfig();
+          if (cfg) {
+            if (typeof cfg.dailyLimit === 'number') state.aiDailyLimit = cfg.dailyLimit;
+            state.aiEnabled = Boolean(cfg.aiEnabled);
+            updateMentorQuotaBadge();
+            if (!firebaseConfig && cfg.firebaseConfig) firebaseConfig = cfg.firebaseConfig;
+          }
+          if (firebaseConfig && !firebaseReady) {
+            await initFirebaseFromConfig(firebaseConfig);
+          }
+        }
+        await attachFirebaseAuthAndSyncListeners();
+
         if (isUserSignedInForCloud()) {
-          triggerSmartSave(true);
-          showToast('Conexión restaurada. Sincronizando cambios en la nube...', 'success');
+          if (firebaseReady && fbAuth && !fbAuth.currentUser) {
+            await ensureFirebaseAuthSessionOnce();
+          }
+          showToast('Conexión restaurada. Sincronizando cambios en la nube...', 'info');
+          const res = await flushPendingCloudQueue(true);
+          if (res.uploaded === 0 && res.deleted === 0) {
+            await flushCloudSaveNow();
+          }
+          subscribeToFirestoreWritings();
         }
       });
       window.addEventListener('offline', () => {
@@ -2024,54 +2247,7 @@
       });
 
       // 4. Restore persisted Firebase session ONCE (never creating duplicate auth entries)
-      if (firebaseReady && fbAuth) {
-        try {
-          if (typeof getRedirectResult === 'function') {
-            const redir = await getRedirectResult(fbAuth);
-            if (redir?.user?.email) {
-              state.userEmail = redir.user.email.toLowerCase();
-              state.userName = redir.user.displayName || state.userEmail.split('@')[0];
-              try {
-                localStorage.setItem('logos_trama_user_name', state.userName);
-                localStorage.setItem('logos_trama_user_email', state.userEmail);
-                localStorage.setItem('logos_trama_cloud_signed_in', '1');
-              } catch {}
-            }
-          }
-        } catch (e) {}
-
-        if (typeof fbAuth.authStateReady === 'function') {
-          await fbAuth.authStateReady();
-        }
-
-        onAuthStateChanged(fbAuth, (user) => {
-          if (user && user.email) {
-            state.userEmail = user.email.toLowerCase();
-            state.userName = user.displayName || user.email.split('@')[0];
-            try {
-              localStorage.setItem('logos_trama_user_name', state.userName);
-              localStorage.setItem('logos_trama_user_email', state.userEmail);
-              localStorage.setItem('logos_trama_cloud_signed_in', '1');
-            } catch {}
-          }
-          if (user && isUserSignedInForCloud()) {
-            state.cloudConnected = true;
-            updateUserIdentityUI();
-            subscribeToFirestoreWritings();
-          } else {
-            state.cloudConnected = false;
-            stopFirestoreListeners();
-            updateUserIdentityUI();
-            updateSyncTrafficLight('local');
-          }
-        });
-
-        // Only restore an anonymous auth token if the user ALREADY explicitly signed in with email
-        // and no persisted Firebase Auth session exists yet in this browser
-        if (isUserSignedInForCloud() && !fbAuth.currentUser) {
-          await ensureFirebaseAuthSessionOnce();
-        }
-      }
+      await attachFirebaseAuthAndSyncListeners();
       renderCloudSpacesUI();
     }
 
@@ -2086,12 +2262,19 @@
         // Ignore our own local optimistic echo before server confirmation
         if (snapshot.metadata?.hasPendingWrites) return;
 
+        const pendingSyncSet = getPendingCloudSyncIds();
+        const pendingDeleteSet = getPendingCloudDeleteIds();
         let shouldSwitchToHashDoc = false;
         let removedActiveDoc = false;
 
         snapshot.docChanges().forEach((change) => {
           const remoteDoc = { id: change.doc.id, ...change.doc.data() };
           const localIdx = state.documents.findIndex(d => d.id === remoteDoc.id);
+
+          // Protect any offline local edits or deletions until they finish syncing to Firestore
+          if (pendingSyncSet.has(remoteDoc.id) || pendingDeleteSet.has(remoteDoc.id)) {
+            return;
+          }
 
           if (change.type === 'removed') {
             if (localIdx !== -1) {
@@ -2431,8 +2614,20 @@
           const deletedId = docObj.id;
           state.documents = state.documents.filter(d => d.id !== deletedId);
           await deleteDocFromIndexedDB(deletedId);
-          if (firebaseReady && fbDb && fbAuth?.currentUser) {
-            try { await deleteDoc(doc(fbDb, 'artifacts', appId, 'public', 'data', 'writings_v2', deletedId)); } catch (e) {}
+          if (isUserSignedInForCloud()) {
+            if (firebaseReady && fbDb && fbAuth?.currentUser && navigator.onLine) {
+              try {
+                await deleteDoc(doc(fbDb, 'artifacts', appId, 'public', 'data', 'writings_v2', deletedId));
+                clearDocPendingCloudSync(deletedId);
+                clearDocPendingCloudDelete(deletedId);
+              } catch (e) {
+                markDocPendingCloudDelete(deletedId);
+              }
+            } else {
+              markDocPendingCloudDelete(deletedId);
+            }
+          } else {
+            clearDocPendingCloudSync(deletedId);
           }
           if (state.documents.length === 0) {
             const sample = createPreloadedExampleDocument(state.userEmail, state.userName);
