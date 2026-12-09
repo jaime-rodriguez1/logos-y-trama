@@ -4,13 +4,14 @@
   <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#090D16" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Logos & Trama" />
   <title>Logos &amp; Trama — Estudio Colaborativo de Reflexión, Psicología y Narrativa</title>
-  <link id="dynamicFavicon" rel="icon" type="image/png" />
-  <link id="dynamicAppleIcon" rel="apple-touch-icon" />
-  <link id="dynamicManifest" rel="manifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="/icons/icon-192.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
 
   <!-- Google Fonts: Lora (literary serif), Plus Jakarta Sans (editorial UI), JetBrains Mono (tags & diffs) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1390,57 +1391,8 @@
 
     function setupPwaManifestAndServiceWorker() {
       try {
-        const icon192 = generateBrandAppIconDataUrl(192);
-        const icon512 = generateBrandAppIconDataUrl(512);
-
-        const faviconEl = document.getElementById('dynamicFavicon');
-        const appleIconEl = document.getElementById('dynamicAppleIcon');
-        const manifestEl = document.getElementById('dynamicManifest');
-
-        if (faviconEl) faviconEl.href = icon192;
-        if (appleIconEl) appleIconEl.href = icon192;
-
-        const manifestObj = {
-          name: 'Logos & Trama — Estudio Colaborativo',
-          short_name: 'Logos&Trama',
-          description: 'Estudio colaborativo para ensayos filosóficos, reflexiones psicológicas y narrativa.',
-          start_url: window.location.href,
-          display: 'standalone',
-          background_color: '#090D16',
-          theme_color: '#090D16',
-          orientation: 'any',
-          icons: [
-            { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
-            { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
-          ]
-        };
-
-        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-        if (manifestEl) manifestEl.href = URL.createObjectURL(manifestBlob);
-
-        // Register inline Service Worker for offline shell caching
         if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
-          const swCode = `
-            const CACHE_NAME = 'logos-trama-shell-v1';
-            self.addEventListener('install', (e) => {
-              self.skipWaiting();
-            });
-            self.addEventListener('activate', (e) => {
-              e.waitUntil(self.clients.claim());
-            });
-            self.addEventListener('fetch', (e) => {
-              if (e.request.method !== 'GET') return;
-              e.respondWith(
-                fetch(e.request).then((res) => {
-                  const copy = res.clone();
-                  caches.open(CACHE_NAME).then((cache) => cache.put(e.request, copy)).catch(() => {});
-                  return res;
-                }).catch(() => caches.match(e.request))
-              );
-            });
-          `;
-          const swBlob = new Blob([swCode], { type: 'application/javascript' });
-          navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+          navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
         }
       } catch (e) {
         console.warn('PWA setup notice:', e);
