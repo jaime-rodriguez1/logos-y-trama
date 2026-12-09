@@ -5,7 +5,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "node -e \"import('fs').then(fs => { fs.mkdirSync('dist/icons', { recursive: true }); fs.copyFileSync('index.html', 'dist/index.html'); fs.copyFileSync('manifest.webmanifest', 'dist/manifest.webmanifest'); fs.copyFileSync('sw.js', 'dist/sw.js'); for (const f of fs.readdirSync('icons')) fs.copyFileSync('icons/' + f, 'dist/icons/' + f); if (fs.existsSync('downloads')) { fs.mkdirSync('dist/downloads', { recursive: true }); for (const f of fs.readdirSync('downloads')) fs.copyFileSync('downloads/' + f, 'dist/downloads/' + f); } })\"",
+    "build": "node -e \"import('fs').then(fs => { fs.mkdirSync('dist/icons', { recursive: true }); fs.copyFileSync('index.html', 'dist/index.html'); fs.copyFileSync('manifest.webmanifest', 'dist/manifest.webmanifest'); fs.copyFileSync('sw.js', 'dist/sw.js'); for (const f of fs.readdirSync('icons')) fs.copyFileSync('icons/' + f, 'dist/icons/' + f); if (fs.existsSync('downloads')) { fs.mkdirSync('dist/downloads', { recursive: true }); for (const f of fs.readdirSync('downloads')) fs.copyFileSync('downloads/' + f, 'dist/downloads/' + f); } if (fs.existsSync('.well-known')) { fs.mkdirSync('dist/.well-known', { recursive: true }); for (const f of fs.readdirSync('.well-known')) fs.copyFileSync('.well-known/' + f, 'dist/.well-known/' + f); } })\"",
     "start": "node server/index.js",
     "dev": "npm run build && node --watch server/index.js",
     "preview": "npm run build && npm start"

@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.vercel.logos_y_trama.twa",
+      "sha256_cert_fingerprints": [
+        "52:D1:FF:25:6F:C9:B4:C7:63:B1:12:E8:44:AC:2A:0B:E7:F0:F5:76:AC:FE:FD:B8:BC:9A:1D:6F:4F:30:10:01"
+      ]
+    }
+  }
+]
