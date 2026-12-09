@@ -1168,9 +1168,37 @@
         </button>
       </div>
 
-      <div class="p-6 space-y-4">
+      <div class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+        <!-- 1-click browser install button (shown when beforeinstallprompt is available) -->
+        <button type="button" id="btnDirectPwaInstall" onclick="triggerDirectPwaInstall()" class="hidden w-full py-2.5 px-4 rounded-xl bg-blue-600 text-white text-xs font-semibold hover:opacity-95 transition flex items-center justify-center gap-2 shadow-sm">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>Instalar App ahora (1 clic)</span>
+        </button>
+
+        <!-- Android APK Direct Download -->
+        <div class="p-3.5 rounded-2xl bg-sidebar border border-blue-500/40 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-xs font-bold text-ink flex items-center gap-1.5">
+              <i data-lucide="smartphone" class="w-3.5 h-3.5 text-amber-accent"></i>
+              <span>APK Oficial para Android</span>
+            </p>
+            <span id="apkStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-soft text-amber-accent">Verificando...</span>
+          </div>
+          <p class="text-[11px] text-ink-secondary leading-relaxed">
+            Descarga e instala <strong>Logos &amp; Trama</strong> directamente como aplicación Android (.apk), con escritura sin conexión y sincronización automática al reconectar.
+          </p>
+          <a id="btnDownloadApk" href="/downloads/logos-y-trama.apk" download="Logos-y-Trama.apk"
+            class="w-full py-2.5 px-4 rounded-xl bg-amber-accent text-white text-xs font-semibold hover:opacity-95 transition flex items-center justify-center gap-2 shadow-sm">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            <span>Descargar APK (Android)</span>
+          </a>
+          <p id="apkMissingHint" class="hidden text-[10px] text-ink-muted leading-relaxed">
+            Aún no se ha subido el archivo <code>downloads/logos-y-trama.apk</code> al repositorio. Súbelo a esa carpeta (o envíalo en el chat) para activar la descarga directa.
+          </p>
+        </div>
+
         <p class="text-xs text-ink-secondary leading-relaxed">
-          Esta web está preparada como <strong>Aplicación Web Progresiva (PWA)</strong>. Al instalarla aparecerá con su propio ícono en tu pantalla de inicio y abrirá a pantalla completa:
+          También puedes instalarla como <strong>Aplicación Web Progresiva (PWA)</strong> sin descargar archivos:
         </p>
 
         <!-- iOS / Safari Instructions -->
@@ -1195,8 +1223,8 @@
           </ol>
         </div>
 
-        <button type="button" onclick="closeModal('installAppModal')" class="w-full py-2.5 px-4 rounded-xl bg-amber-accent text-white text-xs font-semibold hover:opacity-95 transition">
-          Entendido
+        <button type="button" onclick="closeModal('installAppModal')" class="w-full py-2.5 px-4 rounded-xl bg-input border border-editorial text-ink text-xs font-semibold hover:opacity-95 transition">
+          Cerrar
         </button>
       </div>
     </div>
@@ -1404,17 +1432,54 @@
       deferredInstallPrompt = e;
     });
 
+    window.triggerDirectPwaInstall = async function() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      const choice = await deferredInstallPrompt.userChoice;
+      if (choice && choice.outcome === 'accepted') {
+        showToast('¡Instalando Logos & Trama en tu dispositivo!', 'success');
+        closeModal('installAppModal');
+      }
+      deferredInstallPrompt = null;
+      const directBtn = document.getElementById('btnDirectPwaInstall');
+      if (directBtn) directBtn.classList.add('hidden');
+    };
+
     window.handleInstallAppClick = async function() {
-      if (deferredInstallPrompt) {
-        deferredInstallPrompt.prompt();
-        const choice = await deferredInstallPrompt.userChoice;
-        if (choice && choice.outcome === 'accepted') {
-          showToast('¡Instalando Logos & Trama en tu dispositivo!', 'success');
+      const modal = document.getElementById('installAppModal');
+      const directBtn = document.getElementById('btnDirectPwaInstall');
+      const apkBtn = document.getElementById('btnDownloadApk');
+      const apkBadge = document.getElementById('apkStatusBadge');
+      const apkHint = document.getElementById('apkMissingHint');
+
+      if (directBtn) {
+        if (deferredInstallPrompt) directBtn.classList.remove('hidden');
+        else directBtn.classList.add('hidden');
+      }
+
+      modal.classList.remove('hidden');
+      lucide.createIcons();
+
+      if (apkBadge && apkBtn && apkHint) {
+        apkBadge.textContent = 'Verificando...';
+        try {
+          const resp = await fetch('/downloads/logos-y-trama.apk', { method: 'HEAD', cache: 'no-store' });
+          const ct = (resp.headers.get('content-type') || '').toLowerCase();
+          const isApk = resp.ok && !ct.includes('text/html');
+          if (isApk) {
+            apkBadge.textContent = 'Disponible';
+            apkBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-teal-soft text-teal-accent';
+            apkBtn.classList.remove('opacity-50', 'pointer-events-none');
+            apkHint.classList.add('hidden');
+          } else {
+            throw new Error('Not found');
+          }
+        } catch {
+          apkBadge.textContent = 'Pendiente de subir';
+          apkBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-soft text-amber-accent';
+          apkBtn.classList.add('opacity-50', 'pointer-events-none');
+          apkHint.classList.remove('hidden');
         }
-        deferredInstallPrompt = null;
-      } else {
-        document.getElementById('installAppModal').classList.remove('hidden');
-        lucide.createIcons();
       }
     };
 
