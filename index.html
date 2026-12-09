@@ -1462,19 +1462,35 @@
 
       if (apkBadge && apkBtn && apkHint) {
         apkBadge.textContent = 'Verificando...';
+        let foundApkUrl = null;
         try {
           const resp = await fetch('/downloads/logos-y-trama.apk', { method: 'HEAD', cache: 'no-store' });
           const ct = (resp.headers.get('content-type') || '').toLowerCase();
-          const isApk = resp.ok && !ct.includes('text/html');
-          if (isApk) {
-            apkBadge.textContent = 'Disponible';
-            apkBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-teal-soft text-teal-accent';
-            apkBtn.classList.remove('opacity-50', 'pointer-events-none');
-            apkHint.classList.add('hidden');
-          } else {
-            throw new Error('Not found');
+          if (resp.ok && !ct.includes('text/html')) {
+            foundApkUrl = '/downloads/logos-y-trama.apk';
           }
-        } catch {
+        } catch {}
+
+        if (!foundApkUrl) {
+          try {
+            const relResp = await fetch('https://api.github.com/repos/jaime-rodriguez1/logos-y-trama/releases/latest', { cache: 'no-store' });
+            if (relResp.ok) {
+              const relData = await relResp.json();
+              const apkAsset = (relData.assets || []).find(a => /\.apk$/i.test(a.name || ''));
+              if (apkAsset && apkAsset.browser_download_url) {
+                foundApkUrl = apkAsset.browser_download_url;
+              }
+            }
+          } catch {}
+        }
+
+        if (foundApkUrl) {
+          apkBtn.href = foundApkUrl;
+          apkBadge.textContent = 'Disponible';
+          apkBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-teal-soft text-teal-accent';
+          apkBtn.classList.remove('opacity-50', 'pointer-events-none');
+          apkHint.classList.add('hidden');
+        } else {
           apkBadge.textContent = 'Pendiente de subir';
           apkBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-soft text-amber-accent';
           apkBtn.classList.add('opacity-50', 'pointer-events-none');
